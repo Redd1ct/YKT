@@ -90,7 +90,9 @@ button,.actions button,.crew-pick button,.pos-grid button{min-height:44px;touch-
         </div>
       </div>
     </div>
-    <noscript><p>JavaScript çalışmıyor. Bu dosyayı önizleme yerine HTTPS üzerinden Safari ile açın.</p></noscript><div id="storageWarning" class="hint" role="alert"></div><div id="status" class="hint">Önce personel/araç girişi yapın veya Excel seçin.</div>
+    <noscript><p>JavaScript çalışmıyor. Bu dosyayı önizleme yerine HTTPS üzerinden Safari ile açın.</p></noscript>
+    <div id="storageWarning" class="hint" role="alert"></div>
+    <div id="status" class="hint">Senkron bekleniyor…</div>
     <div class="legend">
       <span>⬜ Gri: İniş/kalkış dışı</span>
       <span>🟣 Yakın iniş</span>
@@ -165,8 +167,10 @@ button,.actions button,.crew-pick button,.pos-grid button{min-height:44px;touch-
 <div class="modal" id="setupModal">
   <div class="modal-box">
     <h3 style="margin:0 0 8px">Kullanıcı & Araç Girişi</h3>
-    <div class="hint">Şifre gerekmez. Araçtaki kişi sayısını seçip isimleri girin.</div>
-    <label style="display:block;margin-top:10px;font-weight:700">Araç</label>
+    <div class="hint">Şifre gerekmez. Vardiya odası ekipçe aynı olmalıdır.</div>
+    <label style="display:block;margin-top:10px;font-weight:700">Vardiya Odası</label>
+    <input id="roomInput" placeholder="vardiya_1">
+    <label style="display:block;margin-top:8px;font-weight:700">Araç</label>
     <select id="setupCar">
       <option value="643">643</option>
       <option value="639">639</option>
@@ -188,10 +192,10 @@ button,.actions button,.crew-pick button,.pos-grid button{min-height:44px;touch-
   </div>
 </div>
 
-
 <script>
 (() => {
 'use strict';
+const DB_URL = 'https://bakim-takip-b5b45-default-rtdb.europe-west1.firebasedatabase.app';
 const KEY = 'THY_MAINT_CLOSED_V2';
 const ZONES = ['A','B','C','D','E','F','G','H','K','100','200','300','400','500','GENEL'];
 const STATUS_META = {
@@ -205,15 +209,19 @@ const $ = id => document.getElementById(id);
 let state = loadState();
 let filterMode = 'all';
 let selectedZones = [];
+let lastRemoteJson = '';
+let isSaving = false;
 
 function defaultState() {
   return {
+    room: 'vardiya_1',
     session: { car: '643', crewByCar: { '643': ['Erdem', 'Arda'], '639': ['Personel 3'] }, activeUser: 'Erdem' },
     positions: {},
     flights: {},
     manualLimas: null,
     manualMail: null,
-    archives: []
+    archives: [],
+    updatedAt: 0
   };
 }
 function loadState() {
@@ -248,14 +256,95 @@ const fmtTime = v => {
 };
 const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
+function roomEndpoint() {
+  const cleanRoom = (state.room || 'vardiya_1').replace(/[^a-zA-Z0-9_-]/g, '') || 'vardiya_1';
+  return `${DB_URL.replace(/\/+$/, '')}/rooms/${cleanRoom}.json`;
+}
+
+async function pushRemote() {
+  saveState();
+  if (!DB_URL) { $('status').textContent = 'Yerel mod (DB_URL boş).'; return; }
+  isSaving = true;
+  state.updatedAt = Date.now();
+  try {
+    const payload = {
+      positions: state.positions || {},
+      flights: state.flights || {},
+      crewByCar: state.session.crewByCar || {},
+      manualLimas: state.manualLimas,
+      manualMail: state.manualMail,
+      updatedAt: state.updatedAt
+    };
+    const res = await fetch(roomEndpoint(), {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    lastRemoteJson = JSON.stringify(payload);
+    $('status').textContent = `Oda: ${state.room} · Senkron OK (${nowHM()})`;
+  } catch (e) {
+    $('status').textContent = `Senkron hatası (yerel kayıtlı): ${e.message}`;
+  } finally {
+    isSaving = false;
+  }
+}
+
+function mergeRemotePayload(remote) {
+  if (!remote || typeof remote !== 'object') return;
+  const mergedFlights = { ...(remote.flights || {}) };
+  for (const [reg, localF] of Object.entries(state.flights || {})) {
+    const remF = mergedFlights[reg];
+    if (localF.status === 'done') {
+      mergedFlights[reg] = { ...localF };
+    } else if (remF && remF.status === 'done') {
+      mergedFlights[reg] = { ...remF };
+    } else if (remF && (remF.status || localF.status)) {
+      const winner = (remF.updatedAt || 0) >= (localF.updatedAt || 0) ? remF : localF;
+      mergedFlights[reg] = { ...(remF || localF), ...winner };
+    }
+  }
+  state.flights = mergedFlights;
+  state.positions = { ...(state.positions || {}), ...(remote.positions || {}) };
+  if (remote.crewByCar) {
+    state.session.crewByCar = { ...state.session.crewByCar, ...remote.crewByCar };
+  }
+  if (remote.manualLimas !== undefined) state.manualLimas = remote.manualLimas;
+  if (remote.manualMail !== undefined) state.manualMail = remote.manualMail;
+  saveState();
+}
+
+async function pullRemote() {
+  if (!DB_URL || isSaving) return;
+  try {
+    const res = await fetch(roomEndpoint(), { cache: 'no-store' });
+    if (!res.ok) throw new Error('HTTP ' + res.status);
+    const data = await res.json();
+    const raw = JSON.stringify(data || {});
+    if (raw === lastRemoteJson) return;
+    lastRemoteJson = raw;
+    if (data) {
+      mergeRemotePayload(data);
+      renderFleetBoard();
+      renderFlights();
+      $('status').textContent = `Oda: ${state.room} · Güncellendi (${nowHM()})`;
+    } else {
+      $('status').textContent = `Oda: ${state.room} · Boş oda`;
+    }
+  } catch (e) {
+    $('status').textContent = `Okuma hatası: ${e.message}`;
+  }
+}
+
 function syncHeader() {
   const s = state.session;
-  $('whoBadge').textContent = `${s.activeUser || 'Kullanıcı'} · ${s.car}`;
+  $('whoBadge').textContent = `${s.activeUser || 'Kullanıcı'} · ${s.car} · ${state.room || 'vardiya_1'}`;
   $('drawerCar').textContent = `${s.car} (${s.activeUser || '-'})`;
 }
 
 function openSetupModal() {
   const s = state.session;
+  $('roomInput').value = state.room || 'vardiya_1';
   $('setupCar').value = s.car || '643';
   const crew = s.crewByCar[s.car] || [''];
   $('setupCount').value = crew.length >= 2 ? '2' : '1';
@@ -284,7 +373,7 @@ function buildPosGrid() {
 }
 
 function renderFleetBoard() {
-  const cars = Object.keys(state.positions);
+  const cars = Object.keys(state.positions || {});
   $('fleetBoard').innerHTML = cars.length
     ? cars.map(c => {
         const p = state.positions[c];
@@ -325,7 +414,7 @@ function renderFlights() {
   const zone = $('zoneFilter').value;
   const crew = state.session.crewByCar[state.session.car] || [state.session.activeUser || 'Personel'];
 
-  const items = Object.values(state.flights).filter(f => {
+  const items = Object.values(state.flights || {}).filter(f => {
     if (f.status !== 'done' && Number.isFinite(f.groundMin) && f.groundMin < thr) return false;
     if (filterMode === 'done' && f.status !== 'done') return false;
     if (filterMode === 'pending' && f.status === 'done') return false;
@@ -377,24 +466,27 @@ function renderFlights() {
 }
 
 function updateOutputs() {
-  const doneList = Object.values(state.flights).filter(f => f.status === 'done');
-  $('total').textContent = `${Object.keys(state.flights).length} uçak`;
+  const doneList = Object.values(state.flights || {}).filter(f => f.status === 'done');
+  $('total').textContent = `${Object.keys(state.flights || {}).length} uçak`;
   $('doneCount').textContent = `${doneList.length} yapıldı`;
 
   if (state.manualLimas === null) {
     $('limasOut').value = doneList.map(f =>
       `${f.reg} ${f.doneStand || f.stand || '-'} ${f.time || nowHM()} ${f.by || state.session.activeUser || ''}`.trim()
     ).join('\n');
+  } else if (document.activeElement !== $('limasOut')) {
+    $('limasOut').value = state.manualLimas;
   }
-  else if (document.activeElement !== $('limasOut')) $('limasOut').value = state.manualLimas;
   if (state.manualMail === null) {
     $('mailOut').value = doneList.map(f =>
       `${f.reg} ${f.doneStand || f.stand || '-'} ${f.time || nowHM()}`.trim()
     ).join('\n');
-  } else if (document.activeElement !== $('mailOut')) $('mailOut').value = state.manualMail;
+  } else if (document.activeElement !== $('mailOut')) {
+    $('mailOut').value = state.manualMail;
+  }
 }
 
-window.__setStatus = (reg, status) => {
+window.__setStatus = async (reg, status) => {
   const f = state.flights[reg];
   if (!f) return;
   if (f.status === status) {
@@ -405,18 +497,20 @@ window.__setStatus = (reg, status) => {
     f.by = state.session.activeUser || (state.session.crewByCar[state.session.car]||[])[0] || '';
     if (status === 'done') f.doneStand = f.stand || '-';
   }
+  f.updatedAt = Date.now();
   state.manualLimas = null;
   state.manualMail = null;
-  saveState();
   renderFlights();
+  await pushRemote();
 };
 
-window.__setBy = (reg, name) => {
+window.__setBy = async (reg, name) => {
   if (!state.flights[reg]) return;
   state.flights[reg].by = name;
+  state.flights[reg].updatedAt = Date.now();
   state.manualLimas = null;
-  saveState();
   renderFlights();
+  await pushRemote();
 };
 
 let excelLoading;
@@ -475,20 +569,19 @@ async function handleExcel(file) {
 
     const existing = state.flights[reg];
     if (!existing) {
-      state.flights[reg] = { reg, stand, arrival, departure, groundMin, groundText };
+      state.flights[reg] = { reg, stand, arrival, departure, groundMin, groundText, updatedAt: Date.now() };
       added++;
     } else if (existing.status === 'done') {
-      // Yapıldı olarak işaretlenen uçağın verileri yeni liste ile değişmez
       if (!existing.doneStand) existing.doneStand = existing.stand || '-';
       locked++;
     } else {
-      Object.assign(existing, { stand, arrival, departure, groundMin, groundText });
+      Object.assign(existing, { stand, arrival, departure, groundMin, groundText, updatedAt: Date.now() });
       updated++;
     }
   }
-  saveState();
-  $('status').textContent = `${sheet}: +${added} yeni, ${updated} güncellendi, ${locked} yapıldı (kilitli korundu).`;
   renderFlights();
+  await pushRemote();
+  $('status').textContent = `${sheet}: +${added} yeni, ${updated} güncellendi, ${locked} yapıldı (kilitli korundu).`;
 }
 
 function shareWA(text) {
@@ -511,7 +604,10 @@ $('list').addEventListener('click', e => {
 });
 $('openSetup').onclick = openSetupModal;
 $('closeSetup').onclick = () => $('setupModal').classList.remove('open');
-$('saveSetup').onclick = () => {
+$('saveSetup').onclick = async () => {
+  const newRoom = ($('roomInput').value || 'vardiya_1').trim() || 'vardiya_1';
+  const roomChanged = newRoom !== state.room;
+  state.room = newRoom;
   const car = $('setupCar').value;
   const count = +$('setupCount').value;
   const c1 = $('crew1').value.trim() || 'Personel 1';
@@ -522,6 +618,9 @@ $('saveSetup').onclick = () => {
   saveState();
   $('setupModal').classList.remove('open');
   syncHeader();
+  if (roomChanged) lastRemoteJson = '';
+  await pullRemote();
+  await pushRemote();
   renderFlights();
 };
 
@@ -531,11 +630,11 @@ $('fab').onclick = () => {
   renderFleetBoard();
   $('drawer').classList.toggle('open');
 };
-$('savePos').onclick = () => {
+$('savePos').onclick = async () => {
   const car = state.session.car;
   state.positions[car] = { zones: selectedZones.slice(), time: nowHM(), user: state.session.activeUser };
-  saveState();
   renderFleetBoard();
+  await pushRemote();
 };
 
 $('excel').onchange = async e => {
@@ -557,12 +656,13 @@ $('copyLimas').onclick = () => copyText('limasOut');
 $('copyMail').onclick = () => copyText('mailOut');
 $('waLimas').onclick = () => shareWA($('limasOut').value);
 $('waMail').onclick = () => shareWA($('mailOut').value);
-$('resetShift').onclick = () => {
-  if (!confirm('Mevcut vardiya arşivlensin ve yeni vardiya açılsın mı?')) return;
+$('resetShift').onclick = async () => {
+  if (!confirm('Mevcut vardiya arşivlensin ve ortak yeni vardiya açılsın mı?')) return;
   const {archives=[], ...snapshot}=state;
-  const next={...defaultState(),session:state.session,archives:[...archives,{closedAt:new Date().toISOString(),snapshot}]};
+  const next={...defaultState(), room:state.room, session:state.session, archives:[...archives,{closedAt:new Date().toISOString(),snapshot}]};
   try { localStorage.setItem(KEY,JSON.stringify(next)); } catch(e) { alert('Arşiv kaydedilemedi. Mevcut kayıtlar korundu.'); return; }
-  state=next; syncHeader(); renderFleetBoard(); renderFlights(); showArchiveCount();
+  state=next; lastRemoteJson=''; syncHeader(); renderFleetBoard(); renderFlights(); showArchiveCount();
+  await pushRemote();
 };
 function showArchiveCount(){ $('archiveCount').textContent=`Arşivlenen vardiya: ${(state.archives||[]).length}`; }
 $('backup').onclick=()=>{
@@ -573,7 +673,8 @@ $('restore').onchange=async e=>{
   try { const file=e.target.files[0]; if(!file)return; const data=JSON.parse(await file.text());
     if(!data || !data.session || !data.session.crewByCar || !data.flights || typeof data.flights!=='object' || !data.positions || (data.archives && !Array.isArray(data.archives))) throw Error('Geçersiz yedek');
     if(!confirm('Mevcut kayıtlar yedek dosyasıyla değiştirilsin mi?'))return;
-    const next={...defaultState(),...data}; localStorage.setItem(KEY,JSON.stringify(next)); state=next; syncHeader();renderFleetBoard();renderFlights();showArchiveCount();
+    const next={...defaultState(),...data}; localStorage.setItem(KEY,JSON.stringify(next)); state=next; lastRemoteJson=''; syncHeader();renderFleetBoard();renderFlights();showArchiveCount();
+    await pushRemote();
   }catch(err){alert('Yedek yüklenemedi: '+err.message);}finally{e.target.value='';}
 };
 showArchiveCount();
@@ -582,6 +683,8 @@ checkStorage();
 syncHeader();
 renderFleetBoard();
 renderFlights();
+pullRemote();
+setInterval(pullRemote, 4000);
 setInterval(renderFlights, 30000);
 })();
 </script>
