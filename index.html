@@ -18,30 +18,40 @@ main{max-width:780px;margin:auto;padding:10px}
 .grid4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 input,select,textarea,button{font:inherit;font-size:16px;min-width:0;max-width:100%}
 input,select{width:100%;padding:8px 9px;border:1px solid #c5d0da;border-radius:8px;background:#fff;color:#15202b}
+input[type="text"],textarea{text-transform:uppercase}
 button{border:0;border-radius:8px;padding:8px 10px;font-weight:700;background:#1769aa;color:#fff;cursor:pointer;min-height:44px;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
 button.sec{background:#e6ecf2;color:#15202b}
 button.warn{background:#b83227;color:#fff}
 button.break-on{background:#ea580c;color:#fff}
 button.active{outline:2px solid #15202b}
+button.sm-btn{min-height:34px;padding:4px 9px;font-size:12px}
 .hint{font-size:12px;color:#586775;margin-top:5px}
-.flight{background:#fff;border:1px solid #d7e0e8;border-left:5px solid #1769aa;border-radius:9px;padding:8px 10px;margin-top:7px}
+.gt-info{font-size:11px;color:#475569;margin-top:4px}
+.flight{background:#fff;border:1px solid #d7e0e8;border-left:5px solid #1769aa;border-radius:9px;padding:6px 9px;margin-top:6px}
 .flight.state-done{background:#e9f6ee;border-left-color:#1e8e4e}
 .flight.state-ice{background:#e8f4fb;border-left-color:#0284c7}
 .flight.state-fuel{background:#fff6e5;border-left-color:#d97706}
 .flight.state-time{background:#fdecec;border-left-color:#dc2626}
 .flight.state-gray{background:#f1f3f5;border-left-color:#94a3b8;opacity:.75}
 .flight.near-arr,.flight.near-dep{background:#fff7ed;box-shadow:inset 0 0 0 1px #ea580c;border-left-color:#ea580c}
-.f-top{display:flex;justify-content:space-between;align-items:center;gap:6px}
-.reg{font-size:16px;font-weight:800}
-.meta{font-size:12px;color:#334155;margin-top:3px;display:flex;flex-wrap:wrap;gap:8px}
-.actions{display:flex;flex-wrap:wrap;gap:5px;margin-top:7px}
-.actions button{padding:5px 8px;font-size:12px;min-height:40px;background:#eef2f6;color:#15202b}
+.f-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.reg{font-size:15px;font-weight:800}
+.f-stand-gt{font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+.stand-pill{background:#e2e8f0;color:#0f172a;padding:1px 6px;border-radius:5px;font-weight:800}
+.meta{font-size:13px;font-weight:700;color:#1e293b;margin-top:3px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.meta .st-note{font-size:12px;font-weight:600;color:#334155}
+.actions{display:flex;flex-wrap:nowrap;gap:5px;margin-top:5px;align-items:center}
+.actions button{padding:4px 8px;font-size:13px;min-height:36px;background:#eef2f6;color:#15202b;flex:0 0 auto}
+.actions button[data-status="done"]{font-size:12px;padding:4px 10px}
+.actions button[data-status="ice"],
+.actions button[data-status="fuel"],
+.actions button[data-status="time"]{padding:4px 8px;min-width:38px;font-size:15px}
 .actions button.on-done{background:#1e8e4e;color:#fff}
 .actions button.on-ice{background:#0284c7;color:#fff}
 .actions button.on-fuel{background:#d97706;color:#fff}
 .actions button.on-time{background:#dc2626;color:#fff}
-.crew-pick{display:flex;gap:5px;flex-wrap:wrap;margin-top:6px;align-items:center;font-size:12px}
-.crew-pick button{padding:4px 8px;min-height:36px;font-size:12px;background:#dbeafe;color:#1e3a8a}
+.crew-pick{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;align-items:center;font-size:12px}
+.crew-pick button{padding:3px 8px;min-height:30px;font-size:12px;background:#dbeafe;color:#1e3a8a}
 .crew-pick button.picked{background:#1e3a8a;color:#fff}
 textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border-radius:8px;font:13px/1.45 monospace}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
@@ -57,7 +67,7 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
 .pos-grid button.sel{background:#1769aa;color:#fff}
 .fleet-item{font-size:12px;padding:6px;border-radius:7px;background:#f8fafc;border:1px solid #e2e8f0;margin-top:5px}
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:#475569;margin-top:6px}
-.badge{font-size:11px;padding:2px 6px;border-radius:6px;background:#e2e8f0;color:#0f172a;font-weight:700}
+.badge{font-size:10px;padding:1px 5px;border-radius:5px;background:#e2e8f0;color:#0f172a;font-weight:700}
 .badge.break{background:#ffedd5;color:#c2410c}
 .badge.done{background:#dcfce7;color:#166534}
 .gt-inputs{display:flex;gap:6px;align-items:center}
@@ -74,150 +84,167 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
 <body>
 <header>
   <h1>✈️ Bakım Takip</h1>
-  <button class="pill" id="openSetup">👤 <span id="whoBadge">Giriş Yap</span></button>
+  <button class="pill" id="openSetup">👤 <span id="whoBadge">GİRİŞ YAP</span></button>
 </header>
 
 <main>
   <section class="card">
     <div class="grid2">
       <div>
-        <label style="font-size:12px;font-weight:700">Excel (.xlsx / .xls)</label>
+        <label style="font-size:12px;font-weight:700">EXCEL (.XLSX / .XLS)</label>
         <input id="excel" type="file" accept=".xlsx,.xls,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel">
       </div>
       <div>
-        <label style="font-size:12px;font-weight:700">Ground Time Alt Sınırı (Yerel)</label>
+        <label style="font-size:12px;font-weight:700">GROUND TIME ALT SINIRI (YEREL)</label>
         <div class="gt-inputs">
-          <input id="gtHours" type="number" min="0" max="48" value="2" placeholder="Saat" style="width:72px">
-          <span class="hint" style="margin:0">sa</span>
-          <input id="gtMins" type="number" min="0" max="59" value="0" placeholder="Dk" style="width:72px">
-          <span class="hint" style="margin:0">dk</span>
-          <button id="apply" class="sec">Uygula</button>
+          <input id="gtHours" type="number" min="0" max="48" value="2" placeholder="SAAT" style="width:72px">
+          <span class="hint" style="margin:0">SA</span>
+          <input id="gtMins" type="number" min="0" max="59" value="0" placeholder="DK" style="width:72px">
+          <span class="hint" style="margin:0">DK</span>
+          <button id="apply" class="sec">UYGULA</button>
         </div>
+        <div id="gtFilterInfo" class="gt-info"></div>
       </div>
     </div>
-    <noscript><p>JavaScript çalışmıyor. Bu dosyayı HTTPS üzerinden Safari ile açın.</p></noscript>
+    <noscript><p>JAVASCRIPT ÇALIŞMIYOR. BU DOSYAYI HTTPS ÜZERİNDEN SAFARI İLE AÇIN.</p></noscript>
     <div id="storageWarning" class="hint" role="alert"></div>
-    <div id="status" class="hint">Senkron bekleniyor…</div>
+    <div id="status" class="hint">SENKRON BEKLENİYOR…</div>
     <div class="legend">
-      <span>⬜ Gri: Pencere dışı</span>
-      <span>🟠 Turuncu: İnişten +45dk / Kalkışa 60dk</span>
-      <span>✅ Yapıldı (sync)</span>
-      <span>🧊 Buzlu</span>
-      <span>⛽ Yakıt</span>
-      <span>⏱️ Zaman</span>
+      <span>⬜ GRİ: PENCERE DIŞI</span>
+      <span>🟠 TURUNCU: İNİŞTEN +45DK / KALKIŞA 60DK</span>
+      <span>✅ YAPILDI (SYNC)</span>
+      <span>🧊 BUZLU</span>
+      <span>⛽ YAKIT</span>
+      <span>⏱️ ZAMAN</span>
     </div>
   </section>
 
-  <section class="card">
-    <strong style="display:block;margin-bottom:6px">➕ Manuel Kayıt (Yapıldı)</strong>
-    <div class="grid4">
-      <input id="mReg" type="text" placeholder="Tescil (TC-LYB)">
-      <input id="mStand" type="text" placeholder="Park Poz (F4)">
-      <input id="mTime" type="time">
-      <input id="mBy" type="text" placeholder="Yapan kişi">
-    </div>
-    <div class="row" style="margin-top:6px">
-      <button id="mSave" style="flex:1">Manuel Kaydet ve Yapıldıya Ekle</button>
-    </div>
+  <section class="card" style="padding:8px 10px">
+    <button id="openManual" style="width:100%;min-height:40px">➕ MANUEL KAYIT</button>
   </section>
 
   <section class="card">
     <div class="row" style="justify-content:space-between">
-      <div><strong id="total">0 uçak</strong> · <span id="doneCount">0 yapıldı</span></div>
+      <div><strong id="total">0 UÇAK</strong> · <span id="doneCount">0 YAPILDI</span></div>
       <div class="row">
-        <button class="sec" data-f="all">Tümü</button>
-        <button class="sec" data-f="pending">Bekleyen</button>
-        <button class="sec" data-f="done">Yapılan</button>
+        <button class="sec" data-f="all">TÜMÜ</button>
+        <button class="sec" data-f="pending">BEKLEYEN</button>
+        <button class="sec" data-f="done">YAPILAN</button>
       </div>
     </div>
     <div class="grid2" style="margin-top:8px">
-      <input id="search" type="text" placeholder="Tescil ara (örn. LCK)">
+      <input id="search" type="text" placeholder="TESCİL ARA (ÖRN. LCK)">
       <select id="zoneFilter">
-        <option value="">Tüm Pozisyonlar</option>
-        <option value="GROUP_A">A Grubu</option><option value="GROUP_B">B Grubu</option>
-        <option value="GROUP_C">C Grubu</option><option value="GROUP_D">D Grubu</option>
-        <option value="GROUP_E">E Grubu</option><option value="GROUP_F">F Grubu</option>
-        <option value="GROUP_G">G Grubu</option><option value="GROUP_H">H Grubu</option>
-        <option value="GROUP_K">K Grubu</option>
-        <option value="RANGE_100">100'lük</option><option value="RANGE_200">200'lük</option>
-        <option value="RANGE_300">300'lük</option><option value="RANGE_400">400'lük</option>
-        <option value="RANGE_500">500'lük</option>
+        <option value="">TÜM POZİSYONLAR</option>
+        <option value="NO_STAND">POZİSYONU OLMAYANLAR</option>
+        <option value="GROUP_A">A GRUBU</option><option value="GROUP_B">B GRUBU</option>
+        <option value="GROUP_C">C GRUBU</option><option value="GROUP_D">D GRUBU</option>
+        <option value="GROUP_E">E GRUBU</option><option value="GROUP_F">F GRUBU</option>
+        <option value="GROUP_G">G GRUBU</option><option value="GROUP_H">H GRUBU</option>
+        <option value="GROUP_K">K GRUBU</option>
+        <option value="RANGE_100">100'LÜK</option><option value="RANGE_200">200'LÜK</option>
+        <option value="RANGE_300">300'LÜK</option><option value="RANGE_400">400'LÜK</option>
+        <option value="RANGE_500">500'LÜK</option>
       </select>
     </div>
     <div style="margin-top:8px">
       <select id="sortSelect">
-        <option value="default">Sırala: Varsayılan</option>
-        <option value="arr">İniş saatine göre sırala</option>
-        <option value="dep">Kalkış saatine göre sırala</option>
-        <option value="gt">Ground time'a göre sırala</option>
+        <option value="default">SIRALA: VARSAYILAN</option>
+        <option value="arr">İNİŞ SAATİNE GÖRE SIRALA</option>
+        <option value="dep">KALKIŞ SAATİNE GÖRE SIRALA</option>
+        <option value="gt">GROUND TIME'A GÖRE SIRALA</option>
+        <option value="stand">PARK POZİSYONUNA GÖRE SIRALA</option>
       </select>
     </div>
     <div id="list"></div>
   </section>
 
   <section class="card">
-    <strong>📋 Limas Çıktısı</strong> <span class="hint">(Uçak Poz Saat Kişi · 23:xx önce)</span>
-    <textarea id="limasOut" placeholder="TC-LYB F4 23:45 İsim"></textarea>
-    <div class="row" style="margin-top:6px">
-      <button id="saveLimasSync">Değiştir & Kaydet (Sync)</button>
-      <button id="copyLimas" class="sec">Kopyala</button>
-      <button id="waLimas">WhatsApp</button>
+    <strong>📋 LİMAS ÇIKTISI</strong> <span class="hint">(UÇAK POZ SAAT KİŞİ · 23:XX ÖNCE)</span>
+    <textarea id="limasOut" placeholder="TC-LYB F4 23:45 İSİM"></textarea>
+    <div class="row" style="margin-top:6px;gap:6px">
+      <button id="saveLimasSync" class="sm-btn" title="DEĞİŞTİR & KAYDET (SYNC)">💾 SYNC</button>
+      <button id="copyLimas" class="sec sm-btn" title="KOPYALA">📋 KOPYALA</button>
+      <button id="waLimas" class="sm-btn" title="WHATSAPP">💬 WA</button>
     </div>
 
-    <strong style="display:block;margin-top:12px">✉️ Mail Çıktısı</strong> <span class="hint">(Uçak Poz Saat)</span>
+    <strong style="display:block;margin-top:12px">✉️ MAİL ÇIKTISI</strong> <span class="hint">(UÇAK POZ SAAT)</span>
     <textarea id="mailOut" placeholder="TC-LYB F4 23:45"></textarea>
-    <div class="row" style="margin-top:6px">
-      <button id="saveMailSync">Değiştir & Kaydet (Sync)</button>
-      <button id="copyMail" class="sec">Kopyala</button>
-      <button id="waMail">WhatsApp</button>
+    <div class="row" style="margin-top:6px;gap:6px">
+      <button id="saveMailSync" class="sm-btn" title="DEĞİŞTİR & KAYDET (SYNC)">💾 SYNC</button>
+      <button id="copyMail" class="sec sm-btn" title="KOPYALA">📋 KOPYALA</button>
+      <button id="waMail" class="sm-btn" title="WHATSAPP">💬 WA</button>
     </div>
   </section>
 
   <section class="card">
-    <button id="resetShift" class="warn" style="width:100%">🔄 Vardiyayı Sıfırla (Tüm Kullanıcılar)</button>
+    <button id="resetShift" class="warn" style="width:100%">🔄 VARDİYAYI SIFIRLA (TÜM KULLANICILAR)</button>
   </section>
 </main>
 
 <div class="fab-wrap">
   <div class="car-stats" id="carStats">643-0 · 639-0</div>
-  <button class="fab" id="fab">📍 Yer Bildir</button>
+  <button class="fab" id="fab">📍 YER BİLDİR</button>
 </div>
 
 <aside class="drawer" id="drawer">
-  <strong>📍 Araç Yer Bildirimi</strong>
-  <div class="hint">Aktif araç: <b id="drawerCar">-</b></div>
+  <strong>📍 ARAÇ YER BİLDİRİMİ</strong>
+  <div class="hint">AKTİF ARAÇ: <b id="drawerCar">-</b></div>
   <div class="pos-grid" id="posGrid"></div>
   <div class="row" style="margin-bottom:6px">
-    <button id="savePos" style="flex:1">Konumu Kaydet</button>
-    <button id="toggleBreak" class="sec" style="flex:1">☕ Mola Aç</button>
+    <button id="savePos" style="flex:1">KONUMU KAYDET</button>
+    <button id="toggleBreak" class="sec" style="flex:1">☕ MOLA AÇ</button>
   </div>
   <div id="fleetBoard" style="margin-top:10px"></div>
 </aside>
 
+<div class="modal" id="manualModal">
+  <div class="modal-box">
+    <h3 style="margin:0 0 8px">➕ MANUEL KAYIT (YAPILDI)</h3>
+    <label style="display:block;margin-top:6px;font-weight:700">TESCİL</label>
+    <input id="mReg" type="text" placeholder="TC-LYB">
+    <label style="display:block;margin-top:8px;font-weight:700">PARK POZİSYONU</label>
+    <input id="mStand" type="text" placeholder="F4">
+    <label style="display:block;margin-top:8px;font-weight:700">SAAT</label>
+    <input id="mTime" type="time">
+    <label style="display:block;margin-top:8px;font-weight:700">YAPAN KİŞİ</label>
+    <input id="mBy" type="text" placeholder="YAPAN KİŞİ">
+    <div class="row" style="margin-top:12px">
+      <button id="mSave" style="flex:1">KAYDET VE YAPILDIYA EKLE</button>
+      <button id="closeManual" class="sec">KAPAT</button>
+    </div>
+  </div>
+</div>
+
 <div class="modal" id="setupModal">
   <div class="modal-box">
-    <h3 style="margin:0 0 8px">Kullanıcı & Araç Girişi</h3>
-    <div class="hint">Kayıt yapmadan önce adınızı girin. Bu ayarlar bu cihazda saklanır.</div>
-    <label style="display:block;margin-top:10px;font-weight:700">Vardiya Odası</label>
-    <input id="roomInput" placeholder="vardiya_1">
-    <label style="display:block;margin-top:8px;font-weight:700">Araç</label>
+    <h3 style="margin:0 0 8px">KULLANICI & ARAÇ GİRİŞİ</h3>
+    <div class="hint">KAYIT YAPMADAN ÖNCE ADINIZI GİRİN. BU AYARLAR BU CİHAZDA SAKLANIR.</div>
+    <label style="display:block;margin-top:10px;font-weight:700">VARDİYA</label>
+    <select id="roomInput">
+      <option value="vardiya_A">A VARDİYASI</option>
+      <option value="vardiya_B">B VARDİYASI</option>
+      <option value="vardiya_C">C VARDİYASI</option>
+      <option value="vardiya_D">D VARDİYASI</option>
+    </select>
+    <label style="display:block;margin-top:8px;font-weight:700">ARAÇ</label>
     <select id="setupCar">
       <option value="643">643</option>
       <option value="639">639</option>
     </select>
-    <label style="display:block;margin-top:8px;font-weight:700">Bu araçta kaç kişi?</label>
+    <label style="display:block;margin-top:8px;font-weight:700">BU ARAÇTA KAÇ KİŞİ?</label>
     <select id="setupCount">
-      <option value="1">1 Kişi</option>
-      <option value="2" selected>2 Kişi</option>
+      <option value="1">1 KİŞİ</option>
+      <option value="2" selected>2 KİŞİ</option>
     </select>
-    <label style="display:block;margin-top:8px;font-weight:700">Personel İsimleri</label>
-    <input id="crew1" placeholder="1. Kişi (zorunlu)" style="margin-bottom:6px">
-    <input id="crew2" placeholder="2. Kişi (opsiyonel)">
-    <label style="display:block;margin-top:8px;font-weight:700">Aktif Kullanıcı</label>
-    <input id="activeUser" placeholder="Şu an işlem yapan kişi">
+    <label style="display:block;margin-top:8px;font-weight:700">PERSONEL İSİMLERİ</label>
+    <input id="crew1" placeholder="1. KİŞİ (ZORUNLU)" style="margin-bottom:6px">
+    <input id="crew2" placeholder="2. KİŞİ (OPSİYONEL)">
+    <label style="display:block;margin-top:8px;font-weight:700">AKTİF KULLANICI</label>
+    <input id="activeUser" placeholder="ŞU AN İŞLEM YAPAN KİŞİ">
     <div class="row" style="margin-top:12px">
-      <button id="saveSetup" style="flex:1">Kaydet ve Başla</button>
-      <button id="closeSetup" class="sec">Kapat</button>
+      <button id="saveSetup" style="flex:1">KAYDET VE BAŞLA</button>
+      <button id="closeSetup" class="sec">KAPAT</button>
     </div>
   </div>
 </div>
@@ -229,13 +256,37 @@ const DB_URL = 'https://bakim-takip-b5b45-default-rtdb.europe-west1.firebasedata
 const SESSION_KEY = 'THY_MAINT_SESSION_V4';
 const GT_KEY = 'THY_MAINT_GT_V3';
 const ZONES = ['A','B','C','D','E','F','G','H','K','100','200','300','400','500','GENEL'];
+const SHIFT_LABELS = {
+  vardiya_A: 'A VARDİYASI',
+  vardiya_B: 'B VARDİYASI',
+  vardiya_C: 'C VARDİYASI',
+  vardiya_D: 'D VARDİYASI'
+};
 const STATUS_META = {
-  done: { label: '✅ Yapıldı', cls: 'state-done', btn: 'on-done' },
-  ice:  { label: '🧊 Buzlu', cls: 'state-ice', btn: 'on-ice' },
-  fuel: { label: '⛽ Yakıt', cls: 'state-fuel', btn: 'on-fuel' },
-  time: { label: '⏱️ Zaman', cls: 'state-time', btn: 'on-time' }
+  done: { label: '✅ YAPILDI', short: '✅ YAPILDI', cls: 'state-done', btn: 'on-done' },
+  ice:  { label: '🧊 BUZLU', short: '🧊', cls: 'state-ice', btn: 'on-ice' },
+  fuel: { label: '⛽ YAKIT', short: '⛽', cls: 'state-fuel', btn: 'on-fuel' },
+  time: { label: '⏱️ ZAMAN', short: '⏱️', cls: 'state-time', btn: 'on-time' }
 };
 const $ = id => document.getElementById(id);
+
+function upperTR(v) {
+  return String(v ?? '').toLocaleUpperCase('tr-TR');
+}
+
+// Tüm yazı alanlarında anında büyük harf dönüşümü
+document.addEventListener('input', e => {
+  const el = e.target;
+  if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
+  if (el.type === 'file' || el.type === 'number' || el.type === 'time') return;
+  const up = upperTR(el.value);
+  if (el.value !== up) {
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    el.value = up;
+    try { el.setSelectionRange(start, end); } catch {}
+  }
+});
 
 let localCfg = loadLocalCfg();
 let state = {
@@ -258,18 +309,22 @@ let isSaving = false;
 function defaultSession() {
   return { car: '643', crewByCar: { '643': [], '639': [] }, activeUser: '' };
 }
+function normalizeRoom(r) {
+  return SHIFT_LABELS[r] ? r : 'vardiya_A';
+}
 function loadLocalCfg() {
   try {
     const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
     const session = { ...defaultSession(), ...(raw.session || {}) };
-    const configured = Boolean(raw.configured && session.activeUser && String(session.activeUser).trim());
-    return {
-      room: raw.room || 'vardiya_1',
-      session,
-      configured
+    session.activeUser = upperTR(session.activeUser);
+    session.crewByCar = {
+      '643': (session.crewByCar?.['643'] || []).map(upperTR),
+      '639': (session.crewByCar?.['639'] || []).map(upperTR)
     };
+    const configured = Boolean(raw.configured && session.activeUser && String(session.activeUser).trim());
+    return { room: normalizeRoom(raw.room), session, configured };
   } catch {
-    return { room: 'vardiya_1', session: defaultSession(), configured: false };
+    return { room: 'vardiya_A', session: defaultSession(), configured: false };
   }
 }
 function saveLocalCfg() {
@@ -283,7 +338,7 @@ function saveLocalCfg() {
 }
 function requireUser() {
   if (!state.configured || !state.session.activeUser || !state.session.activeUser.trim()) {
-    alert('Önce kullanıcı bilgilerinizi girin.');
+    alert('ÖNCE KULLANICI BİLGİLERİNİZİ GİRİN.');
     openSetupModal();
     return false;
   }
@@ -314,22 +369,22 @@ function getThresholdMin() {
 }
 function checkStorage() {
   try { localStorage.setItem(SESSION_KEY+'_t','1'); localStorage.removeItem(SESSION_KEY+'_t'); }
-  catch { $('storageWarning').textContent = 'UYARI: Tarayıcı depolaması kapalı; kullanıcı/GT ayarları hatırlanmayabilir.'; }
+  catch { $('storageWarning').textContent = 'UYARI: TARAYICI DEPOLAMASI KAPALI; KULLANICI/GT AYARLARI HATIRLANMAYABİLİR.'; }
 }
 
 const pad = n => String(n).padStart(2,'0');
 const nowHM = () => { const d = new Date(); return pad(d.getHours())+':'+pad(d.getMinutes()); };
-const esc = s => String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const esc = s => upperTR(String(s??'')).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 function formatReg(raw) {
-  const clean = String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const clean = upperTR(raw).replace(/[^A-Z0-9]/g, '');
   if (clean.length === 5 && clean.startsWith('TC')) {
     return clean.slice(0,2) + '-' + clean.slice(2);
   }
-  return String(raw || '').trim().toUpperCase();
+  return upperTR(raw).trim();
 }
 function normalizeKey(raw) {
-  return String(raw || '').trim().toUpperCase().replace(/[^A-Z0-9]/g, '');
+  return upperTR(raw).replace(/[^A-Z0-9]/g, '');
 }
 function toMin(s) {
   if (!s || s === '-') return NaN;
@@ -343,7 +398,7 @@ function fmtTime(v) {
     return pad(Math.floor(t/60)%24)+':'+pad(t%60);
   }
   const m = String(v).match(/(\d{1,2}):([0-5]\d)/);
-  return m ? pad(m[1])+':'+m[2] : String(v);
+  return m ? pad(m[1])+':'+m[2] : upperTR(v);
 }
 function shiftSortKey(hm) {
   const m = toMin(hm);
@@ -357,20 +412,21 @@ function diffMod1440(target, base) {
   return d;
 }
 
-function cleanRoomName() {
-  return (state.room || 'vardiya_1').replace(/[^a-zA-Z0-9_-]/g, '') || 'vardiya_1';
-}
-function roomEndpoint() {
-  return `${DB_URL.replace(/\/+$/, '')}/rooms/${cleanRoomName()}.json`;
-}
-function roomPath(subPath) {
-  return `${DB_URL.replace(/\/+$/, '')}/rooms/${cleanRoomName()}/${subPath}.json`;
+function cleanRoomName() { return normalizeRoom(state.room); }
+function roomLabel() { return SHIFT_LABELS[cleanRoomName()] || 'A VARDİYASI'; }
+function roomEndpoint() { return `${DB_URL.replace(/\/+$/, '')}/rooms/${cleanRoomName()}.json`; }
+function roomPath(subPath) { return `${DB_URL.replace(/\/+$/, '')}/rooms/${cleanRoomName()}/${subPath}.json`; }
+
+async function fetchLatestRoom() {
+  if (!DB_URL) return null;
+  const res = await fetch(roomEndpoint(), { cache: 'no-store' });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return await res.json();
 }
 
-// Sadece değişen alanı/kaydı PATCH ile gönderir (başkasının kaydını ezmez)
 async function patchRemote(subPath, payloadObj) {
   saveLocalCfg();
-  if (!DB_URL) { $('status').textContent = 'Yerel mod (DB_URL boş).'; return; }
+  if (!DB_URL) { $('status').textContent = 'YEREL MOD (DB_URL BOŞ).'; return; }
   isSaving = true;
   try {
     const url = subPath ? roomPath(subPath) : roomEndpoint();
@@ -381,9 +437,9 @@ async function patchRemote(subPath, payloadObj) {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     lastRemoteJson = '';
-    $('status').textContent = `Oda: ${state.room} · Kaydedildi (${nowHM()})`;
+    $('status').textContent = `${roomLabel()} · KAYDEDİLDİ (${nowHM()})`;
   } catch (e) {
-    $('status').textContent = `Senkron hatası: ${e.message}`;
+    $('status').textContent = `SENKRON HATASI: ${upperTR(e.message)}`;
   } finally {
     isSaving = false;
   }
@@ -401,9 +457,9 @@ async function replaceRoomReset(payload) {
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
     lastRemoteJson = JSON.stringify(payload);
-    $('status').textContent = `Oda: ${state.room} · Sıfırlandı (${nowHM()})`;
+    $('status').textContent = `${roomLabel()} · SIFIRLANDI (${nowHM()})`;
   } catch (e) {
-    $('status').textContent = `Sıfırlama hatası: ${e.message}`;
+    $('status').textContent = `SIFIRLAMA HATASI: ${upperTR(e.message)}`;
   } finally {
     isSaving = false;
   }
@@ -441,9 +497,7 @@ function mergeRemotePayload(remote) {
 async function pullRemote() {
   if (!DB_URL || isSaving) return;
   try {
-    const res = await fetch(roomEndpoint(), { cache: 'no-store' });
-    if (!res.ok) throw new Error('HTTP ' + res.status);
-    const data = await res.json();
+    const data = await fetchLatestRoom();
     const raw = JSON.stringify(data || {});
     if (raw === lastRemoteJson) return;
     lastRemoteJson = raw;
@@ -451,24 +505,24 @@ async function pullRemote() {
       mergeRemotePayload(data);
       renderFleetBoard();
       renderFlights();
-      $('status').textContent = `Oda: ${state.room} · Güncellendi (${nowHM()})`;
+      $('status').textContent = `${roomLabel()} · GÜNCELLENDİ (${nowHM()})`;
     } else {
-      $('status').textContent = `Oda: ${state.room} · Boş oda`;
+      $('status').textContent = `${roomLabel()} · BOŞ VARDİYA`;
     }
   } catch (e) {
-    $('status').textContent = `Okuma hatası: ${e.message}`;
+    $('status').textContent = `OKUMA HATASI: ${upperTR(e.message)}`;
   }
 }
 
 function syncHeader() {
   const s = state.session;
   if (state.configured && s.activeUser) {
-    $('whoBadge').textContent = `${s.activeUser} · ${s.car} · ${state.room || 'vardiya_1'}`;
+    $('whoBadge').textContent = `${upperTR(s.activeUser)} · ${s.car} · ${roomLabel()}`;
   } else {
-    $('whoBadge').textContent = 'Giriş Yap';
+    $('whoBadge').textContent = 'GİRİŞ YAP';
   }
-  $('drawerCar').textContent = `${s.car} (${s.activeUser || '-'})`;
-  if (!$('mBy').value && s.activeUser) $('mBy').value = s.activeUser;
+  $('drawerCar').textContent = `${s.car} (${upperTR(s.activeUser) || '-'})`;
+  if (!$('mBy').value && s.activeUser) $('mBy').value = upperTR(s.activeUser);
   if (!$('mTime').value) $('mTime').value = nowHM();
   updateBreakButton();
 }
@@ -477,23 +531,23 @@ function updateBreakButton() {
   const p = state.positions[state.session.car];
   const btn = $('toggleBreak');
   if (p && p.onBreak) {
-    btn.textContent = '✅ Mola Kapat';
+    btn.textContent = '✅ MOLA KAPAT';
     btn.className = 'break-on';
   } else {
-    btn.textContent = '☕ Mola Aç';
+    btn.textContent = '☕ MOLA AÇ';
     btn.className = 'sec';
   }
 }
 
 function openSetupModal() {
   const s = state.session;
-  $('roomInput').value = state.room || 'vardiya_1';
+  $('roomInput').value = cleanRoomName();
   $('setupCar').value = s.car || '643';
   const crew = s.crewByCar[s.car] || [];
   $('setupCount').value = crew.length >= 2 ? '2' : '1';
-  $('crew1').value = crew[0] || '';
-  $('crew2').value = crew[1] || '';
-  $('activeUser').value = s.activeUser || crew[0] || '';
+  $('crew1').value = upperTR(crew[0] || '');
+  $('crew2').value = upperTR(crew[1] || '');
+  $('activeUser').value = upperTR(s.activeUser || crew[0] || '');
   $('setupModal').classList.add('open');
 }
 
@@ -521,9 +575,9 @@ function renderFleetBoard() {
     ? cars.map(c => {
         const p = state.positions[c];
         const brk = p.onBreak ? `<span class="badge break">☕ MOLADA</span>` : '';
-        return `<div class="fleet-item"><b>Araç ${esc(c)}</b>: ${(p.zones||[]).join(', ') || '-'} ${brk} <span class="hint">(${esc(p.user||'')} · ${esc(p.time||'')})</span></div>`;
+        return `<div class="fleet-item"><b>ARAÇ ${esc(c)}</b>: ${(p.zones||[]).map(esc).join(', ') || '-'} ${brk} <span class="hint">(${esc(p.user||'')} · ${esc(p.time||'')})</span></div>`;
       }).join('')
-    : '<div class="hint">Henüz yer bildirimi yok.</div>';
+    : '<div class="hint">HENÜZ YER BİLDİRİMİ YOK.</div>';
   updateBreakButton();
 }
 
@@ -550,9 +604,14 @@ function timeProximity(f) {
   return { nearArr, nearDep, outOfWindow };
 }
 
+function hasNoStand(stand) {
+  const u = upperTR(stand).trim();
+  return !u || u === '-';
+}
 function matchZone(stand, zone) {
   if (!zone) return true;
-  const u = (stand||'').toUpperCase();
+  if (zone === 'NO_STAND') return hasNoStand(stand);
+  const u = upperTR(stand).trim();
   if (zone.startsWith('GROUP_')) return u.startsWith(zone.replace('GROUP_',''));
   if (zone.startsWith('RANGE_')) {
     const r = +zone.replace('RANGE_','');
@@ -561,22 +620,30 @@ function matchZone(stand, zone) {
   }
   return true;
 }
-
 function effectiveStand(f) {
   return f.status === 'done' && f.doneStand ? f.doneStand : (f.stand || '-');
 }
 
 function renderFlights() {
   const thr = getThresholdMin();
-  const q = $('search').value.trim().toLowerCase();
+  const q = upperTR($('search').value).trim();
   const zone = $('zoneFilter').value;
-  const crew = state.session.crewByCar[state.session.car] || (state.session.activeUser ? [state.session.activeUser] : []);
+  const crew = (state.session.crewByCar[state.session.car] || (state.session.activeUser ? [state.session.activeUser] : [])).map(upperTR);
 
-  const items = Object.entries(state.flights || {}).filter(([, f]) => {
+  const allEntries = Object.entries(state.flights || {});
+  const gtPassedCount = allEntries.filter(([, f]) => f.status === 'done' || !Number.isFinite(f.groundMin) || f.groundMin >= thr).length;
+  const hPart = Math.floor(thr / 60);
+  const mPart = thr % 60;
+  const thrLabel = hPart && mPart ? `${hPart} SA ${mPart} DK` : (hPart ? `${hPart} SA` : `${mPart} DK`);
+  $('gtFilterInfo').textContent = allEntries.length
+    ? `${gtPassedCount} UÇAK ${thrLabel} ÜSTÜ GROUND TIME FİLTRESİNDEN GEÇTİ.`
+    : '';
+
+  const items = allEntries.filter(([, f]) => {
     if (f.status !== 'done' && Number.isFinite(f.groundMin) && f.groundMin < thr) return false;
     if (filterMode === 'done' && f.status !== 'done') return false;
     if (filterMode === 'pending' && f.status === 'done') return false;
-    if (q && !String(f.reg || '').toLowerCase().includes(q)) return false;
+    if (q && !upperTR(f.reg || '').includes(q)) return false;
     if (!matchZone(effectiveStand(f), zone)) return false;
     return true;
   });
@@ -587,6 +654,14 @@ function renderFlights() {
     items.sort(([,a],[,b]) => shiftSortKey(a.departure) - shiftSortKey(b.departure));
   } else if (sortMode === 'gt') {
     items.sort(([,a],[,b]) => (Number.isFinite(b.groundMin)?b.groundMin:-1) - (Number.isFinite(a.groundMin)?a.groundMin:-1));
+  } else if (sortMode === 'stand') {
+    items.sort(([,a],[,b]) => {
+      const sa = effectiveStand(a), sb = effectiveStand(b);
+      const na = hasNoStand(sa), nb = hasNoStand(sb);
+      if (na && !nb) return 1;
+      if (!na && nb) return -1;
+      return sa.localeCompare(sb, 'tr', { numeric: true, sensitivity: 'base' });
+    });
   }
 
   $('list').innerHTML = items.length ? items.map(([key, f]) => {
@@ -600,35 +675,35 @@ function renderFlights() {
     ].filter(Boolean).join(' ');
 
     const crewBtns = f.status === 'done' && crew.length > 1
-      ? `<div class="crew-pick">Yapan: ${crew.map(name =>
-          `<button type="button" class="${f.by===name?'picked':''}" data-key="${esc(key)}" data-by="${esc(name)}">${esc(name)}</button>`
+      ? `<div class="crew-pick">YAPAN: ${crew.map(name =>
+          `<button type="button" class="${upperTR(f.by)===name?'picked':''}" data-key="${esc(key)}" data-by="${esc(name)}">${esc(name)}</button>`
         ).join('')}</div>`
       : '';
 
     const standShown = effectiveStand(f);
     const standDiffNote = f.status === 'done' && f.doneStand && f.stand && f.doneStand !== f.stand
-      ? `<span class="badge">Yeni Sefer Poz: ${esc(f.stand)}</span>` : '';
+      ? `<span class="badge">YENİ POZ: ${esc(f.stand)}</span>` : '';
     const alreadyDoneBadge = f.status === 'done'
-      ? `<span class="badge done">Bu vardiyada alındı</span>` : '';
+      ? `<span class="badge done">BU VARDİYADA ALINDI</span>` : '';
 
     return `<div class="${cls}">
       <div class="f-top">
         <span class="reg">${esc(formatReg(f.reg))} ${alreadyDoneBadge}</span>
-        <span class="hint">${esc(standShown)} ${standDiffNote} · GT ${esc(f.groundText||'-')}</span>
+        <span class="f-stand-gt"><span class="stand-pill">${esc(standShown)}</span>${standDiffNote}<span>GT ${esc(f.groundText||'-')}</span></span>
       </div>
       <div class="meta">
         <span>🛬 ${esc(f.arrival || '-')}</span>
         <span>🛫 ${esc(f.departure || '-')}</span>
-        ${f.status ? `<span><b>${st.label}</b> ${esc(f.time||'')} ${f.by?'· '+esc(f.by):''} ${f.car?'('+esc(f.car)+')':''}</span>` : ''}
+        ${f.status ? `<span class="st-note"><b>${st.label}</b> ${esc(f.time||'')} ${f.by?'· '+esc(f.by):''} ${f.car?'('+esc(f.car)+')':''}</span>` : ''}
       </div>
       <div class="actions">
         ${Object.entries(STATUS_META).map(([k,m]) =>
-          `<button type="button" class="${f.status===k?m.btn:''}" data-key="${esc(key)}" data-status="${k}">${m.label}</button>`
+          `<button type="button" title="${m.label}" class="${f.status===k?m.btn:''}" data-key="${esc(key)}" data-status="${k}">${m.short}</button>`
         ).join('')}
       </div>
       ${crewBtns}
     </div>`;
-  }).join('') : '<div class="hint" style="text-align:center;padding:14px">Gösterilecek uçak yok.</div>';
+  }).join('') : '<div class="hint" style="text-align:center;padding:14px">GÖSTERİLECEK UÇAK YOK.</div>';
 
   renderCarStats();
   updateOutputs();
@@ -639,23 +714,23 @@ function updateOutputs() {
     .filter(f => f.status === 'done')
     .sort((a, b) => shiftSortKey(a.time) - shiftSortKey(b.time));
 
-  $('total').textContent = `${Object.keys(state.flights || {}).length} uçak`;
-  $('doneCount').textContent = `${doneList.length} yapıldı`;
+  $('total').textContent = `${Object.keys(state.flights || {}).length} UÇAK`;
+  $('doneCount').textContent = `${doneList.length} YAPILDI`;
 
   if (state.manualLimas === null) {
-    $('limasOut').value = doneList.map(f =>
+    $('limasOut').value = upperTR(doneList.map(f =>
       `${formatReg(f.reg)} ${f.doneStand || f.stand || '-'} ${f.time || nowHM()} ${f.by || state.session.activeUser || ''}`.trim()
-    ).join('\n');
+    ).join('\n'));
   } else if (document.activeElement !== $('limasOut')) {
-    $('limasOut').value = state.manualLimas;
+    $('limasOut').value = upperTR(state.manualLimas);
   }
 
   if (state.manualMail === null) {
-    $('mailOut').value = doneList.map(f =>
+    $('mailOut').value = upperTR(doneList.map(f =>
       `${formatReg(f.reg)} ${f.doneStand || f.stand || '-'} ${f.time || nowHM()}`.trim()
-    ).join('\n');
+    ).join('\n'));
   } else if (document.activeElement !== $('mailOut')) {
-    $('mailOut').value = state.manualMail;
+    $('mailOut').value = upperTR(state.manualMail);
   }
 }
 
@@ -671,17 +746,10 @@ window.__setStatus = async (key, status) => {
   } else {
     f.status = status;
     f.time = nowHM();
-    f.by = state.session.activeUser;
+    f.by = upperTR(state.session.activeUser);
     f.car = state.session.car;
     if (status === 'done') f.doneStand = f.stand || '-';
-    patchData = {
-      status: f.status,
-      time: f.time,
-      by: f.by,
-      car: f.car,
-      doneStand: f.doneStand || null,
-      updatedAt: now
-    };
+    patchData = { status: f.status, time: f.time, by: f.by, car: f.car, doneStand: f.doneStand || null, updatedAt: now };
   }
   f.updatedAt = now;
   state.manualLimas = null;
@@ -695,23 +763,31 @@ window.__setBy = async (key, name) => {
   if (!requireUser()) return;
   if (!state.flights[key]) return;
   const now = Date.now();
-  state.flights[key].by = name;
+  const upName = upperTR(name);
+  state.flights[key].by = upName;
   state.flights[key].updatedAt = now;
   state.manualLimas = null;
   renderFlights();
-  await patchRemote(`flights/${key}`, { by: name, updatedAt: now });
+  await patchRemote(`flights/${key}`, { by: upName, updatedAt: now });
   await patchRemote('', { manualLimas: null, updatedAt: now });
 };
 
+$('openManual').onclick = () => {
+  if (!requireUser()) return;
+  $('mTime').value = nowHM();
+  if (!$('mBy').value) $('mBy').value = upperTR(state.session.activeUser);
+  $('manualModal').classList.add('open');
+};
+$('closeManual').onclick = () => $('manualModal').classList.remove('open');
 $('mSave').onclick = async () => {
   if (!requireUser()) return;
-  const rawReg = $('mReg').value.trim();
-  if (!rawReg) { alert('Uçak tescili girin.'); return; }
+  const rawReg = upperTR($('mReg').value).trim();
+  if (!rawReg) { alert('UÇAK TESCİLİ GİRİN.'); return; }
   const key = normalizeKey(rawReg);
   const reg = formatReg(rawReg);
-  const stand = ($('mStand').value.trim().toUpperCase()) || '-';
+  const stand = upperTR($('mStand').value).trim() || '-';
   const time = $('mTime').value || nowHM();
-  const by = $('mBy').value.trim() || state.session.activeUser;
+  const by = upperTR($('mBy').value).trim() || upperTR(state.session.activeUser);
   const existing = state.flights[key];
   const now = Date.now();
   state.flights[key] = {
@@ -729,29 +805,101 @@ $('mSave').onclick = async () => {
   state.manualMail = null;
   $('mReg').value = '';
   $('mStand').value = '';
+  $('manualModal').classList.remove('open');
   renderFlights();
   await patchRemote(`flights/${key}`, state.flights[key]);
   await patchRemote('', { manualLimas: null, manualMail: null, updatedAt: now });
 };
 
+// 1. Öneri (Satır Bazlı Birleştirme) + 3. Öneri (Çakışma Güvenlik Onayı)
 $('saveLimasSync').onclick = async () => {
   if (!requireUser()) return;
-  const txt = $('limasOut').value;
-  state.manualLimas = txt;
-  state.manualMail = txt.split('\n').map(line => {
-    const parts = line.trim().split(/\s+/);
+  const rawTxt = upperTR($('limasOut').value);
+  const lines = rawTxt.split('\n').map(l => l.trim()).filter(Boolean);
+  const parsedMap = new Map();
+  for (const line of lines) {
+    const parts = line.split(/\s+/);
     if (parts.length >= 3) {
-      return `${formatReg(parts[0])} ${parts[1]} ${parts[2]}`;
+      const key = normalizeKey(parts[0]);
+      if (!key) continue;
+      parsedMap.set(key, {
+        reg: formatReg(parts[0]),
+        stand: upperTR(parts[1]),
+        time: parts[2],
+        by: upperTR(parts.slice(3).join(' ') || state.session.activeUser)
+      });
     }
-    return line.trim();
-  }).filter(Boolean).join('\n');
-  $('mailOut').value = state.manualMail;
-  await patchRemote('', { manualLimas: state.manualLimas, manualMail: state.manualMail, updatedAt: Date.now() });
+  }
+
+  let latestRemote = null;
+  try { latestRemote = await fetchLatestRoom(); } catch {}
+  const remoteFlights = (latestRemote && latestRemote.flights) ? latestRemote.flights : state.flights;
+
+  const remoteDoneKeys = Object.entries(remoteFlights || {})
+    .filter(([, f]) => f && f.status === 'done')
+    .map(([k]) => k);
+  const missingDoneRegs = remoteDoneKeys
+    .filter(k => !parsedMap.has(k))
+    .map(k => formatReg(remoteFlights[k]?.reg || k));
+
+  if (missingDoneRegs.length) {
+    const ok = confirm(
+      `DİKKAT: LİMASTA OLMAYAN AMA VARDİYADA YAPILDI GÖRÜNEN UÇAKLAR VAR:\n${missingDoneRegs.join(', ')}\n\nBU UÇAKLAR KORUNARAK BİRLEŞTİRME (MERGE) YAPILSIN MI?`
+    );
+    if (!ok) return;
+  }
+
+  const now = Date.now();
+  const mergedFlights = { ...(remoteFlights || {}) };
+  const flightsPatch = {};
+
+  for (const [key, item] of parsedMap.entries()) {
+    const existing = mergedFlights[key] || state.flights[key] || { arrival: '-', departure: '-', groundMin: NaN, groundText: '-' };
+    const updated = {
+      ...existing,
+      reg: item.reg,
+      stand: existing.stand || item.stand || '-',
+      doneStand: item.stand || existing.doneStand || existing.stand || '-',
+      status: 'done',
+      time: item.time,
+      by: item.by || existing.by || upperTR(state.session.activeUser),
+      car: existing.car || state.session.car,
+      updatedAt: now
+    };
+    mergedFlights[key] = updated;
+    flightsPatch[key] = updated;
+  }
+
+  state.flights = mergedFlights;
+  const doneList = Object.values(state.flights)
+    .filter(f => f.status === 'done')
+    .sort((a, b) => shiftSortKey(a.time) - shiftSortKey(b.time));
+
+  const unifiedLimas = upperTR(doneList.map(f =>
+    `${formatReg(f.reg)} ${f.doneStand || f.stand || '-'} ${f.time || nowHM()} ${f.by || ''}`.trim()
+  ).join('\n'));
+  const unifiedMail = upperTR(doneList.map(f =>
+    `${formatReg(f.reg)} ${f.doneStand || f.stand || '-'} ${f.time || nowHM()}`.trim()
+  ).join('\n'));
+
+  state.manualLimas = unifiedLimas;
+  state.manualMail = unifiedMail;
+  $('limasOut').value = unifiedLimas;
+  $('mailOut').value = unifiedMail;
+  renderFlights();
+
+  if (Object.keys(flightsPatch).length) {
+    await patchRemote('flights', flightsPatch);
+  }
+  await patchRemote('', { manualLimas: unifiedLimas, manualMail: unifiedMail, updatedAt: now });
 };
+
 $('saveMailSync').onclick = async () => {
   if (!requireUser()) return;
-  state.manualMail = $('mailOut').value;
-  await patchRemote('', { manualMail: state.manualMail, updatedAt: Date.now() });
+  const unifiedMail = upperTR($('mailOut').value);
+  state.manualMail = unifiedMail;
+  $('mailOut').value = unifiedMail;
+  await patchRemote('', { manualMail: unifiedMail, updatedAt: Date.now() });
 };
 
 let excelLoading;
@@ -760,8 +908,8 @@ function loadExcelLibrary() {
   if (!excelLoading) excelLoading = new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';
-    script.onload=()=>window.XLSX?resolve():reject(new Error('Excel kütüphanesi açılamadı.'));
-    script.onerror=()=>{script.remove();reject(new Error('Excel kütüphanesi için ilk kullanımda internet gerekli.'));};
+    script.onload=()=>window.XLSX?resolve():reject(new Error('EXCEL KÜTÜPHANESİ AÇILAMADI.'));
+    script.onerror=()=>{script.remove();reject(new Error('EXCEL KÜTÜPHANESİ İÇİN İLK KULLANIMDA İNTERNET GEREKLİ.'));};
     document.head.appendChild(script);
   }).catch(e=>{excelLoading=null;throw e;});
   return excelLoading;
@@ -770,7 +918,7 @@ function loadExcelLibrary() {
 async function handleExcel(file) {
   if (!file) return;
   await loadExcelLibrary();
-  const buffer = await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('Dosya okunamadı.'));reader.readAsArrayBuffer(file);});
+  const buffer = await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('DOSYA OKUNAMADI.'));reader.readAsArrayBuffer(file);});
   const wb = XLSX.read(buffer, { type: 'array', cellDates: false });
   let rows = null, sheet = '';
   for (const name of wb.SheetNames) {
@@ -779,7 +927,7 @@ async function handleExcel(file) {
       rows = r; sheet = name; break;
     }
   }
-  if (!rows) { $('status').textContent = 'Tescil sütunu bulunamadı.'; return; }
+  if (!rows) { $('status').textContent = 'TESCİL SÜTUNU BULUNAMADI.'; return; }
 
   const hIdx = rows.findIndex(row => row.some(c => /^(reg|tescil|registration)$/i.test(String(c).trim())));
   const h = rows[hIdx].map(c => String(c).toLowerCase().replace(/[\s._-]/g,''));
@@ -795,11 +943,11 @@ async function handleExcel(file) {
   const flightsPatch = {};
   const now = Date.now();
   for (const row of rows.slice(hIdx + 1)) {
-    const rawReg = String(row[idx.reg] || '').trim();
+    const rawReg = upperTR(row[idx.reg]).trim();
     const key = normalizeKey(rawReg);
     if (!key || key === 'REG') continue;
     const reg = formatReg(rawReg);
-    const stand = idx.stand >= 0 ? String(row[idx.stand] || '').trim().toUpperCase() : '-';
+    const stand = idx.stand >= 0 ? upperTR(row[idx.stand]).trim() : '-';
     const arrival = idx.arr >= 0 ? fmtTime(row[idx.arr]) : '-';
     const departure = idx.dep >= 0 ? fmtTime(row[idx.dep]) : '-';
     let groundMin = NaN, groundText = '-';
@@ -819,7 +967,6 @@ async function handleExcel(file) {
       flightsPatch[key] = state.flights[key];
       added++;
     } else if (existing.status === 'done') {
-      // Aynı uçak bu vardiyada zaten alındı: status/doneStand/by/time korunur, yeni poz sadece bilgi olarak güncellenir
       if (!existing.doneStand) existing.doneStand = existing.stand || '-';
       existing.reg = reg;
       existing.stand = stand || existing.stand;
@@ -840,20 +987,22 @@ async function handleExcel(file) {
     await patchRemote('flights', flightsPatch);
     await patchRemote('', { updatedAt: now });
   }
-  $('status').textContent = `${sheet}: +${added} yeni, ${updated} güncellendi, ${locked} yapıldı (korundu).`;
+  $('status').textContent = `${upperTR(sheet)}: +${added} YENİ, ${updated} GÜNCELLENDİ, ${locked} YAPILDI (KORUNDU).`;
 }
 
 function shareWA(text) {
-  if (!text.trim()) return;
-  window.open('https://wa.me/?text=' + encodeURIComponent(text), '_blank', 'noopener');
+  const up = upperTR(text);
+  if (!up.trim()) return;
+  window.open('https://wa.me/?text=' + encodeURIComponent(up), '_blank', 'noopener');
 }
 async function copyText(field) {
   const el = $(field);
-  if (!el.value.trim()) { alert('Kopyalanacak çıktı yok.'); return; }
-  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(el.value); alert('Kopyalandı.'); return; } } catch {}
+  el.value = upperTR(el.value);
+  if (!el.value.trim()) { alert('KOPYALANACAK ÇIKTI YOK.'); return; }
+  try { if (navigator.clipboard && window.isSecureContext) { await navigator.clipboard.writeText(el.value); alert('KOPYALANDI.'); return; } } catch {}
   el.focus(); el.select(); el.setSelectionRange(0,el.value.length);
-  try { if(document.execCommand('copy')) { alert('Kopyalandı.'); return; } } catch {}
-  alert('Metin seçildi. Menüden Kopyala seçeneğini kullanın.');
+  try { if(document.execCommand('copy')) { alert('KOPYALANDI.'); return; } } catch {}
+  alert('METİN SEÇİLDİ. MENÜDEN KOPYALA SEÇENEĞİNİ KULLANIN.');
 }
 
 $('list').addEventListener('click', e => {
@@ -864,14 +1013,21 @@ $('list').addEventListener('click', e => {
 $('openSetup').onclick = openSetupModal;
 $('closeSetup').onclick = () => $('setupModal').classList.remove('open');
 $('saveSetup').onclick = async () => {
-  const c1 = $('crew1').value.trim();
-  const c2 = $('crew2').value.trim();
-  const active = $('activeUser').value.trim() || c1;
-  if (!active) { alert('Lütfen adınızı girin.'); return; }
+  const c1 = upperTR($('crew1').value).trim();
+  const c2 = upperTR($('crew2').value).trim();
+  const active = upperTR($('activeUser').value).trim() || c1;
+  if (!active) { alert('LÜTFEN ADINIZI GİRİN.'); return; }
 
-  const newRoom = ($('roomInput').value || 'vardiya_1').trim() || 'vardiya_1';
+  const newRoom = normalizeRoom($('roomInput').value);
   const roomChanged = newRoom !== state.room;
   state.room = newRoom;
+  if (roomChanged) {
+    state.flights = {};
+    state.positions = {};
+    state.manualLimas = null;
+    state.manualMail = null;
+    lastRemoteJson = '';
+  }
   const car = $('setupCar').value;
   const count = +$('setupCount').value;
   state.session.car = car;
@@ -881,7 +1037,6 @@ $('saveSetup').onclick = async () => {
   saveLocalCfg();
   $('setupModal').classList.remove('open');
   syncHeader();
-  if (roomChanged) lastRemoteJson = '';
   await pullRemote();
   await patchRemote(`crewByCar/${car}`, state.session.crewByCar[car]);
   renderFlights();
@@ -902,7 +1057,7 @@ $('savePos').onclick = async () => {
     zones: selectedZones.slice(),
     onBreak: !!prev.onBreak,
     time: nowHM(),
-    user: state.session.activeUser
+    user: upperTR(state.session.activeUser)
   };
   renderFleetBoard();
   await patchRemote(`positions/${car}`, state.positions[car]);
@@ -915,7 +1070,7 @@ $('toggleBreak').onclick = async () => {
     ...prev,
     onBreak: !prev.onBreak,
     time: nowHM(),
-    user: state.session.activeUser
+    user: upperTR(state.session.activeUser)
   };
   renderFleetBoard();
   await patchRemote(`positions/${car}`, state.positions[car]);
@@ -924,8 +1079,8 @@ $('toggleBreak').onclick = async () => {
 $('excel').onchange = async e => {
   const file = e.target.files[0]; if (!file) return;
   if (!requireUser()) { e.target.value = ''; return; }
-  $('status').textContent = 'Excel okunuyor...';
-  try { await handleExcel(file); } catch (err) { $('status').textContent = 'Excel hatası: ' + err.message; }
+  $('status').textContent = 'EXCEL OKUNUYOR...';
+  try { await handleExcel(file); } catch (err) { $('status').textContent = 'EXCEL HATASI: ' + upperTR(err.message); }
   finally { e.target.value = ''; }
 };
 $('apply').onclick = () => { saveGT(); renderFlights(); };
@@ -942,7 +1097,7 @@ $('waLimas').onclick = () => shareWA($('limasOut').value);
 $('waMail').onclick = () => shareWA($('mailOut').value);
 $('resetShift').onclick = async () => {
   if (!requireUser()) return;
-  if (!confirm('Mevcut vardiya TÜM KULLANICILARDA sıfırlansın mı?')) return;
+  if (!confirm(`${roomLabel()} TÜM KULLANICILARDA SIFIRLANSIN MI?`)) return;
   state.flights = {};
   state.positions = {};
   state.manualLimas = null;
