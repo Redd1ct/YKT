@@ -262,6 +262,7 @@ const SHIFT_LABELS = {
   vardiya_C: 'C VARDİYASI',
   vardiya_D: 'D VARDİYASI'
 };
+const SHIFT_KEYS = Object.keys(SHIFT_LABELS);
 const STATUS_META = {
   done: { label: '✅ YAPILDI', short: '✅ YAPILDI', cls: 'state-done', btn: 'on-done' },
   ice:  { label: '🧊 BUZLU', short: '🧊', cls: 'state-ice', btn: 'on-ice' },
@@ -274,7 +275,6 @@ function upperTR(v) {
   return String(v ?? '').toLocaleUpperCase('tr-TR');
 }
 
-// Tüm yazı alanlarında anında büyük harf dönüşümü
 document.addEventListener('input', e => {
   const el = e.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
@@ -288,7 +288,54 @@ document.addEventListener('input', e => {
   }
 });
 
+function normalizeRoom(r) {
+  return SHIFT_LABELS[r] ? r : 'vardiya_A';
+}
+
+function emptyRoomCrewMap() {
+  return {
+    vardiya_A: { '643': [], '639': [] },
+    vardiya_B: { '643': [], '639': [] },
+    vardiya_C: { '643': [], '639': [] },
+    vardiya_D: { '643': [], '639': [] }
+  };
+}
+
+function normalizeCrewByRoom(rawByRoom, legacyCrewByCar, fallbackRoom) {
+  const map = emptyRoomCrewMap();
+  const roomKey = normalizeRoom(fallbackRoom);
+  if (legacyCrewByCar && typeof legacyCrewByCar === 'object') {
+    for (const car of ['643', '639']) {
+      if (Array.isArray(legacyCrewByCar[car])) {
+        map[roomKey][car] = legacyCrewByCar[car].map(upperTR).filter(Boolean);
+      }
+    }
+  }
+  if (rawByRoom && typeof rawByRoom === 'object') {
+    for (const r of SHIFT_KEYS) {
+      const entry = rawByRoom[r];
+      if (!entry || typeof entry !== 'object') continue;
+      for (const car of ['643', '639']) {
+        if (Array.isArray(entry[car])) {
+          map[r][car] = entry[car].map(upperTR).filter(Boolean);
+        }
+      }
+    }
+  }
+  return map;
+}
+
+function defaultSession(room = 'vardiya_A') {
+  return {
+    car: '643',
+    crewByRoom: emptyRoomCrewMap(),
+    activeUser: '',
+    room: normalizeRoom(room)
+  };
+}
+
 let localCfg = loadLocalCfg();
+let roomGeneration = 1;
 let state = {
   room: localCfg.room,
   session: localCfg.session,
@@ -304,34 +351,48 @@ let filterMode = 'all';
 let sortMode = 'default';
 let selectedZones = [];
 let lastRemoteJson = '';
-let isSaving = false;
+let activeSaves = 0;
 
-function defaultSession() {
-  return { car: '643', crewByCar: { '643': [], '639': [] }, activeUser: '' };
+function getCrewForRoomCar(room, car) {
+  const rk = normalizeRoom(room);
+  const ck = car === '639' ? '639' : '643';
+  const list = state.session.crewByRoom?.[rk]?.[ck];
+  return Array.isArray(list) ? list.slice() : [];
 }
-function normalizeRoom(r) {
-  return SHIFT_LABELS[r] ? r : 'vardiya_A';
+
+function setCrewForRoomCar(room, car, crewList) {
+  const rk = normalizeRoom(room);
+  const ck = car === '639' ? '639' : '643';
+  if (!state.session.crewByRoom) state.session.crewByRoom = emptyRoomCrewMap();
+  if (!state.session.crewByRoom[rk]) state.session.crewByRoom[rk] = { '643': [], '639': [] };
+  state.session.crewByRoom[rk][ck] = (crewList || []).map(upperTR).filter(Boolean);
 }
+
 function loadLocalCfg() {
   try {
     const raw = JSON.parse(localStorage.getItem(SESSION_KEY) || '{}');
-    const session = { ...defaultSession(), ...(raw.session || {}) };
-    session.activeUser = upperTR(session.activeUser);
-    session.crewByCar = {
-      '643': (session.crewByCar?.['643'] || []).map(upperTR),
-      '639': (session.crewByCar?.['639'] || []).map(upperTR)
+    const room = normalizeRoom(raw.room);
+    const sRaw = raw.session || {};
+    const session = {
+      car: sRaw.car === '639' ? '639' : '643',
+      crewByRoom: normalizeCrewByRoom(sRaw.crewByRoom, sRaw.crewByCar, room),
+      activeUser: upperTR(sRaw.activeUser || '')
     };
     const configured = Boolean(raw.configured && session.activeUser && String(session.activeUser).trim());
-    return { room: normalizeRoom(raw.room), session, configured };
+    return { room, session, configured };
   } catch {
-    return { room: 'vardiya_A', session: defaultSession(), configured: false };
+    return { room: 'vardiya_A', session: defaultSession('vardiya_A'), configured: false };
   }
 }
 function saveLocalCfg() {
   try {
     localStorage.setItem(SESSION_KEY, JSON.stringify({
-      room: state.room,
-      session: state.session,
+      room: normalizeRoom(state.room),
+      session: {
+        car: state.session.car,
+        crewByRoom: normalizeCrewByRoom(state.session.crewByRoom, null, state.room),
+        activeUser: upperTR(state.session.activeUser || '')
+      },
       configured: state.configured
     }));
   } catch {}
@@ -413,60 +474,77 @@ function diffMod1440(target, base) {
 }
 
 function cleanRoomName() { return normalizeRoom(state.room); }
-function roomLabel() { return SHIFT_LABELS[cleanRoomName()] || 'A VARDİYASI'; }
-function roomEndpoint() { return `${DB_URL.replace(/\/+$/, '')}/rooms/${cleanRoomName()}.json`; }
-function roomPath(subPath) { return `${DB_URL.replace(/\/+$/, '')}/rooms/${cleanRoomName()}/${subPath}.json`; }
+function roomLabel(room = cleanRoomName()) { return SHIFT_LABELS[normalizeRoom(room)] || 'A VARDİYASI'; }
+function roomEndpointFor(room) { return `${DB_URL.replace(/\/+$/, '')}/rooms/${normalizeRoom(room)}.json`; }
+function roomPathFor(room, subPath) { return `${DB_URL.replace(/\/+$/, '')}/rooms/${normalizeRoom(room)}/${subPath}.json`; }
 
-async function fetchLatestRoom() {
+async function fetchLatestRoom(targetRoom = cleanRoomName()) {
   if (!DB_URL) return null;
-  const res = await fetch(roomEndpoint(), { cache: 'no-store' });
+  const lockedRoom = normalizeRoom(targetRoom);
+  const res = await fetch(roomEndpointFor(lockedRoom), { cache: 'no-store' });
   if (!res.ok) throw new Error('HTTP ' + res.status);
   return await res.json();
 }
 
-async function patchRemote(subPath, payloadObj) {
+async function patchRemote(subPath, payloadObj, targetRoom = cleanRoomName(), reqGen = roomGeneration) {
+  const lockedRoom = normalizeRoom(targetRoom);
   saveLocalCfg();
-  if (!DB_URL) { $('status').textContent = 'YEREL MOD (DB_URL BOŞ).'; return; }
-  isSaving = true;
+  if (!DB_URL) {
+    if (reqGen === roomGeneration && lockedRoom === cleanRoomName()) {
+      $('status').textContent = 'YEREL MOD (DB_URL BOŞ).';
+    }
+    return;
+  }
+  activeSaves++;
   try {
-    const url = subPath ? roomPath(subPath) : roomEndpoint();
+    const url = subPath ? roomPathFor(lockedRoom, subPath) : roomEndpointFor(lockedRoom);
     const res = await fetch(url, {
       method: 'PATCH',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payloadObj)
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    lastRemoteJson = '';
-    $('status').textContent = `${roomLabel()} · KAYDEDİLDİ (${nowHM()})`;
+    if (reqGen === roomGeneration && lockedRoom === cleanRoomName()) {
+      lastRemoteJson = '';
+      $('status').textContent = `${roomLabel(lockedRoom)} · KAYDEDİLDİ (${nowHM()})`;
+    }
   } catch (e) {
-    $('status').textContent = `SENKRON HATASI: ${upperTR(e.message)}`;
+    if (reqGen === roomGeneration && lockedRoom === cleanRoomName()) {
+      $('status').textContent = `SENKRON HATASI: ${upperTR(e.message)}`;
+    }
   } finally {
-    isSaving = false;
+    activeSaves = Math.max(0, activeSaves - 1);
   }
 }
 
-async function replaceRoomReset(payload) {
+async function replaceRoomReset(payload, targetRoom = cleanRoomName(), reqGen = roomGeneration) {
+  const lockedRoom = normalizeRoom(targetRoom);
   saveLocalCfg();
   if (!DB_URL) return;
-  isSaving = true;
+  activeSaves++;
   try {
-    const res = await fetch(roomEndpoint(), {
+    const res = await fetch(roomEndpointFor(lockedRoom), {
       method: 'PUT',
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify(payload)
     });
     if (!res.ok) throw new Error('HTTP ' + res.status);
-    lastRemoteJson = JSON.stringify(payload);
-    $('status').textContent = `${roomLabel()} · SIFIRLANDI (${nowHM()})`;
+    if (reqGen === roomGeneration && lockedRoom === cleanRoomName()) {
+      lastRemoteJson = JSON.stringify(payload);
+      $('status').textContent = `${roomLabel(lockedRoom)} · SIFIRLANDI (${nowHM()})`;
+    }
   } catch (e) {
-    $('status').textContent = `SIFIRLAMA HATASI: ${upperTR(e.message)}`;
+    if (reqGen === roomGeneration && lockedRoom === cleanRoomName()) {
+      $('status').textContent = `SIFIRLAMA HATASI: ${upperTR(e.message)}`;
+    }
   } finally {
-    isSaving = false;
+    activeSaves = Math.max(0, activeSaves - 1);
   }
 }
 
-function mergeRemotePayload(remote) {
+function mergeRemotePayload(remote, targetRoom) {
   if (!remote || typeof remote !== 'object') return;
+  const rk = normalizeRoom(targetRoom);
   if ((remote.resetId || 0) > (state.resetId || 0)) {
     state.resetId = remote.resetId;
     state.flights = remote.flights || {};
@@ -486,8 +564,15 @@ function mergeRemotePayload(remote) {
   }
   state.flights = mergedFlights;
   state.positions = { ...(state.positions || {}), ...(remote.positions || {}) };
-  if (remote.crewByCar) {
-    state.session.crewByCar = { ...state.session.crewByCar, ...remote.crewByCar };
+  if (remote.crewByRoom && typeof remote.crewByRoom === 'object') {
+    const roomCrew = remote.crewByRoom[rk] || remote.crewByRoom;
+    if (roomCrew && typeof roomCrew === 'object') {
+      for (const car of ['643', '639']) {
+        if (Array.isArray(roomCrew[car])) {
+          setCrewForRoomCar(rk, car, roomCrew[car]);
+        }
+      }
+    }
   }
   if (remote.manualLimas !== undefined) state.manualLimas = remote.manualLimas;
   if (remote.manualMail !== undefined) state.manualMail = remote.manualMail;
@@ -495,22 +580,27 @@ function mergeRemotePayload(remote) {
 }
 
 async function pullRemote() {
-  if (!DB_URL || isSaving) return;
+  if (!DB_URL || activeSaves > 0) return;
+  const reqRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   try {
-    const data = await fetchLatestRoom();
+    const data = await fetchLatestRoom(reqRoom);
+    if (reqGen !== roomGeneration || reqRoom !== cleanRoomName()) return;
     const raw = JSON.stringify(data || {});
     if (raw === lastRemoteJson) return;
     lastRemoteJson = raw;
     if (data) {
-      mergeRemotePayload(data);
+      mergeRemotePayload(data, reqRoom);
       renderFleetBoard();
       renderFlights();
-      $('status').textContent = `${roomLabel()} · GÜNCELLENDİ (${nowHM()})`;
+      $('status').textContent = `${roomLabel(reqRoom)} · GÜNCELLENDİ (${nowHM()})`;
     } else {
-      $('status').textContent = `${roomLabel()} · BOŞ VARDİYA`;
+      $('status').textContent = `${roomLabel(reqRoom)} · BOŞ VARDİYA`;
     }
   } catch (e) {
-    $('status').textContent = `OKUMA HATASI: ${upperTR(e.message)}`;
+    if (reqGen === roomGeneration && reqRoom === cleanRoomName()) {
+      $('status').textContent = `OKUMA HATASI: ${upperTR(e.message)}`;
+    }
   }
 }
 
@@ -539,17 +629,26 @@ function updateBreakButton() {
   }
 }
 
-function openSetupModal() {
-  const s = state.session;
-  $('roomInput').value = cleanRoomName();
-  $('setupCar').value = s.car || '643';
-  const crew = s.crewByCar[s.car] || [];
+function fillSetupCrewInputs(room, car) {
+  const crew = getCrewForRoomCar(room, car);
   $('setupCount').value = crew.length >= 2 ? '2' : '1';
   $('crew1').value = upperTR(crew[0] || '');
   $('crew2').value = upperTR(crew[1] || '');
-  $('activeUser').value = upperTR(s.activeUser || crew[0] || '');
+}
+
+function openSetupModal() {
+  const s = state.session;
+  const room = cleanRoomName();
+  const car = s.car || '643';
+  $('roomInput').value = room;
+  $('setupCar').value = car;
+  fillSetupCrewInputs(room, car);
+  $('activeUser').value = upperTR(s.activeUser || getCrewForRoomCar(room, car)[0] || '');
   $('setupModal').classList.add('open');
 }
+
+$('roomInput').onchange = () => fillSetupCrewInputs($('roomInput').value, $('setupCar').value);
+$('setupCar').onchange = () => fillSetupCrewInputs($('roomInput').value, $('setupCar').value);
 
 function buildPosGrid() {
   const g = $('posGrid');
@@ -628,7 +727,9 @@ function renderFlights() {
   const thr = getThresholdMin();
   const q = upperTR($('search').value).trim();
   const zone = $('zoneFilter').value;
-  const crew = (state.session.crewByCar[state.session.car] || (state.session.activeUser ? [state.session.activeUser] : [])).map(upperTR);
+  const activeRoom = cleanRoomName();
+  const roomCrew = getCrewForRoomCar(activeRoom, state.session.car);
+  const crew = (roomCrew.length ? roomCrew : (state.session.activeUser ? [state.session.activeUser] : [])).map(upperTR);
 
   const allEntries = Object.entries(state.flights || {});
   const gtPassedCount = allEntries.filter(([, f]) => f.status === 'done' || !Number.isFinite(f.groundMin) || f.groundMin >= thr).length;
@@ -738,6 +839,8 @@ window.__setStatus = async (key, status) => {
   if (!requireUser()) return;
   const f = state.flights[key];
   if (!f) return;
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   const now = Date.now();
   let patchData;
   if (f.status === status) {
@@ -755,21 +858,23 @@ window.__setStatus = async (key, status) => {
   state.manualLimas = null;
   state.manualMail = null;
   renderFlights();
-  await patchRemote(`flights/${key}`, patchData);
-  await patchRemote('', { manualLimas: null, manualMail: null, updatedAt: now });
+  await patchRemote(`flights/${key}`, patchData, targetRoom, reqGen);
+  await patchRemote('', { manualLimas: null, manualMail: null, updatedAt: now }, targetRoom, reqGen);
 };
 
 window.__setBy = async (key, name) => {
   if (!requireUser()) return;
   if (!state.flights[key]) return;
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   const now = Date.now();
   const upName = upperTR(name);
   state.flights[key].by = upName;
   state.flights[key].updatedAt = now;
   state.manualLimas = null;
   renderFlights();
-  await patchRemote(`flights/${key}`, { by: upName, updatedAt: now });
-  await patchRemote('', { manualLimas: null, updatedAt: now });
+  await patchRemote(`flights/${key}`, { by: upName, updatedAt: now }, targetRoom, reqGen);
+  await patchRemote('', { manualLimas: null, manualMail: null, updatedAt: now }, targetRoom, reqGen);
 };
 
 $('openManual').onclick = () => {
@@ -783,6 +888,8 @@ $('mSave').onclick = async () => {
   if (!requireUser()) return;
   const rawReg = upperTR($('mReg').value).trim();
   if (!rawReg) { alert('UÇAK TESCİLİ GİRİN.'); return; }
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   const key = normalizeKey(rawReg);
   const reg = formatReg(rawReg);
   const stand = upperTR($('mStand').value).trim() || '-';
@@ -807,13 +914,14 @@ $('mSave').onclick = async () => {
   $('mStand').value = '';
   $('manualModal').classList.remove('open');
   renderFlights();
-  await patchRemote(`flights/${key}`, state.flights[key]);
-  await patchRemote('', { manualLimas: null, manualMail: null, updatedAt: now });
+  await patchRemote(`flights/${key}`, state.flights[key], targetRoom, reqGen);
+  await patchRemote('', { manualLimas: null, manualMail: null, updatedAt: now }, targetRoom, reqGen);
 };
 
-// 1. Öneri (Satır Bazlı Birleştirme) + 3. Öneri (Çakışma Güvenlik Onayı)
 $('saveLimasSync').onclick = async () => {
   if (!requireUser()) return;
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   const rawTxt = upperTR($('limasOut').value);
   const lines = rawTxt.split('\n').map(l => l.trim()).filter(Boolean);
   const parsedMap = new Map();
@@ -832,7 +940,8 @@ $('saveLimasSync').onclick = async () => {
   }
 
   let latestRemote = null;
-  try { latestRemote = await fetchLatestRoom(); } catch {}
+  try { latestRemote = await fetchLatestRoom(targetRoom); } catch {}
+  if (reqGen !== roomGeneration || targetRoom !== cleanRoomName()) return;
   const remoteFlights = (latestRemote && latestRemote.flights) ? latestRemote.flights : state.flights;
 
   const remoteDoneKeys = Object.entries(remoteFlights || {})
@@ -889,17 +998,19 @@ $('saveLimasSync').onclick = async () => {
   renderFlights();
 
   if (Object.keys(flightsPatch).length) {
-    await patchRemote('flights', flightsPatch);
+    await patchRemote('flights', flightsPatch, targetRoom, reqGen);
   }
-  await patchRemote('', { manualLimas: unifiedLimas, manualMail: unifiedMail, updatedAt: now });
+  await patchRemote('', { manualLimas: unifiedLimas, manualMail: unifiedMail, updatedAt: now }, targetRoom, reqGen);
 };
 
 $('saveMailSync').onclick = async () => {
   if (!requireUser()) return;
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   const unifiedMail = upperTR($('mailOut').value);
   state.manualMail = unifiedMail;
   $('mailOut').value = unifiedMail;
-  await patchRemote('', { manualMail: unifiedMail, updatedAt: Date.now() });
+  await patchRemote('', { manualMail: unifiedMail, updatedAt: Date.now() }, targetRoom, reqGen);
 };
 
 let excelLoading;
@@ -917,7 +1028,10 @@ function loadExcelLibrary() {
 
 async function handleExcel(file) {
   if (!file) return;
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   await loadExcelLibrary();
+  if (reqGen !== roomGeneration || targetRoom !== cleanRoomName()) return;
   const buffer = await new Promise((resolve,reject)=>{const reader=new FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=()=>reject(new Error('DOSYA OKUNAMADI.'));reader.readAsArrayBuffer(file);});
   const wb = XLSX.read(buffer, { type: 'array', cellDates: false });
   let rows = null, sheet = '';
@@ -984,10 +1098,12 @@ async function handleExcel(file) {
   }
   renderFlights();
   if (Object.keys(flightsPatch).length) {
-    await patchRemote('flights', flightsPatch);
-    await patchRemote('', { updatedAt: now });
+    await patchRemote('flights', flightsPatch, targetRoom, reqGen);
+    await patchRemote('', { updatedAt: now }, targetRoom, reqGen);
   }
-  $('status').textContent = `${upperTR(sheet)}: +${added} YENİ, ${updated} GÜNCELLENDİ, ${locked} YAPILDI (KORUNDU).`;
+  if (reqGen === roomGeneration && targetRoom === cleanRoomName()) {
+    $('status').textContent = `${upperTR(sheet)}: +${added} YENİ, ${updated} GÜNCELLENDİ, ${locked} YAPILDI (KORUNDU).`;
+  }
 }
 
 function shareWA(text) {
@@ -1019,27 +1135,38 @@ $('saveSetup').onclick = async () => {
   if (!active) { alert('LÜTFEN ADINIZI GİRİN.'); return; }
 
   const newRoom = normalizeRoom($('roomInput').value);
-  const roomChanged = newRoom !== state.room;
+  const roomChanged = newRoom !== cleanRoomName();
+  const car = $('setupCar').value === '639' ? '639' : '643';
+  const count = +$('setupCount').value;
+  const crewList = count === 2 && c2 ? [c1 || active, c2] : [c1 || active];
+
   state.room = newRoom;
+  state.session.car = car;
+  setCrewForRoomCar(newRoom, car, crewList);
+  state.session.activeUser = active;
+  state.configured = true;
+
   if (roomChanged) {
+    roomGeneration++;
     state.flights = {};
     state.positions = {};
     state.manualLimas = null;
     state.manualMail = null;
+    state.resetId = 0;
     lastRemoteJson = '';
+    $('drawer').classList.remove('open');
   }
-  const car = $('setupCar').value;
-  const count = +$('setupCount').value;
-  state.session.car = car;
-  state.session.crewByCar[car] = count === 2 && c2 ? [c1 || active, c2] : [c1 || active];
-  state.session.activeUser = active;
-  state.configured = true;
+
+  const reqGen = roomGeneration;
   saveLocalCfg();
   $('setupModal').classList.remove('open');
   syncHeader();
-  await pullRemote();
-  await patchRemote(`crewByCar/${car}`, state.session.crewByCar[car]);
+  renderFleetBoard();
   renderFlights();
+  await pullRemote();
+  if (reqGen === roomGeneration && newRoom === cleanRoomName()) {
+    await patchRemote(`crewByRoom/${newRoom}/${car}`, crewList, newRoom, reqGen);
+  }
 };
 
 $('fab').onclick = () => {
@@ -1051,6 +1178,8 @@ $('fab').onclick = () => {
 };
 $('savePos').onclick = async () => {
   if (!requireUser()) return;
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   const car = state.session.car;
   const prev = state.positions[car] || {};
   state.positions[car] = {
@@ -1060,10 +1189,12 @@ $('savePos').onclick = async () => {
     user: upperTR(state.session.activeUser)
   };
   renderFleetBoard();
-  await patchRemote(`positions/${car}`, state.positions[car]);
+  await patchRemote(`positions/${car}`, state.positions[car], targetRoom, reqGen);
 };
 $('toggleBreak').onclick = async () => {
   if (!requireUser()) return;
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
   const car = state.session.car;
   const prev = state.positions[car] || { zones: [] };
   state.positions[car] = {
@@ -1073,7 +1204,7 @@ $('toggleBreak').onclick = async () => {
     user: upperTR(state.session.activeUser)
   };
   renderFleetBoard();
-  await patchRemote(`positions/${car}`, state.positions[car]);
+  await patchRemote(`positions/${car}`, state.positions[car], targetRoom, reqGen);
 };
 
 $('excel').onchange = async e => {
@@ -1097,24 +1228,27 @@ $('waLimas').onclick = () => shareWA($('limasOut').value);
 $('waMail').onclick = () => shareWA($('mailOut').value);
 $('resetShift').onclick = async () => {
   if (!requireUser()) return;
-  if (!confirm(`${roomLabel()} TÜM KULLANICILARDA SIFIRLANSIN MI?`)) return;
+  const targetRoom = cleanRoomName();
+  const reqGen = roomGeneration;
+  if (!confirm(`${roomLabel(targetRoom)} TÜM KULLANICILARDA SIFIRLANSIN MI?`)) return;
+  const resetId = Date.now();
   state.flights = {};
   state.positions = {};
   state.manualLimas = null;
   state.manualMail = null;
-  state.resetId = Date.now();
+  state.resetId = resetId;
   lastRemoteJson = '';
   renderFleetBoard();
   renderFlights();
   await replaceRoomReset({
     positions: {},
     flights: {},
-    crewByCar: state.session.crewByCar || {},
+    crewByRoom: state.session.crewByRoom?.[targetRoom] || { '643': [], '639': [] },
     manualLimas: null,
     manualMail: null,
-    resetId: state.resetId,
-    updatedAt: state.resetId
-  });
+    resetId,
+    updatedAt: resetId
+  }, targetRoom, reqGen);
 };
 
 checkStorage();
