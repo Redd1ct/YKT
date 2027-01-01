@@ -28,14 +28,7 @@ button.sm-btn{min-height:34px;padding:4px 9px;font-size:12px}
 .hint{font-size:12px;color:#586775;margin-top:5px}
 .gt-info{font-size:11px;color:#475569;margin-top:4px}
 
-/* Spotify tarzı kaydırma kapsayıcısı */
-.swipe-wrap{position:relative;overflow:hidden;border-radius:9px;margin-top:6px;background:#1db954}
-.swipe-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:16px;color:#fff;font-size:13px;font-weight:800;letter-spacing:.3px;gap:6px;opacity:0;transition:opacity .15s ease;pointer-events:none}
-.swipe-wrap.swiping .swipe-bg{opacity:1}
-.swipe-wrap.already-q{background:#f59e0b}
-.swipe-wrap.ready .swipe-bg{transform:scale(1.02)}
-.flight{position:relative;z-index:2;background:#fff;border:1px solid #d7e0e8;border-left:5px solid #1769aa;border-radius:9px;padding:6px 9px;margin-top:0;touch-action:pan-y;will-change:transform;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
-.flight.dragging{transition:none}
+.flight{position:relative;background:#fff;border:1px solid #d7e0e8;border-left:5px solid #1769aa;border-radius:9px;padding:6px 9px;margin-top:6px}
 .flight.near-arr,.flight.near-dep{background:#fff7ed;box-shadow:inset 0 0 0 1px #ea580c;border-left-color:#ea580c}
 .flight.state-done{background:#e9f6ee;border-left-color:#1e8e4e;box-shadow:none}
 .flight.state-ice{background:#e8f4fb;border-left-color:#0284c7;box-shadow:none}
@@ -43,7 +36,9 @@ button.sm-btn{min-height:34px;padding:4px 9px;font-size:12px}
 .flight.state-time{background:#fdecec;border-left-color:#dc2626;box-shadow:none}
 .flight.state-gray{background:#f1f3f5;border-left-color:#94a3b8;opacity:.75}
 .f-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
+.reg-wrap{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .reg{font-size:15px;font-weight:800}
+.queue-tag{font-size:10px;padding:1px 6px;border-radius:5px;background:#e2e8f0;color:#0f172a;font-weight:800}
 .f-stand-gt{font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
 .stand-pill{background:#e2e8f0;color:#0f172a;padding:1px 6px;border-radius:5px;font-weight:800}
 .meta{font-size:13px;font-weight:700;color:#1e293b;margin-top:3px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
@@ -55,7 +50,7 @@ button.sm-btn{min-height:34px;padding:4px 9px;font-size:12px}
 .actions button[data-status="fuel"],
 .actions button[data-status="time"]{padding:4px 8px;min-width:38px;font-size:15px}
 .actions button.q-btn{margin-left:auto;font-size:12px;padding:4px 8px;background:#f1f5f9;color:#334155}
-.actions button.q-btn.in-q{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
+.actions button.q-btn.in-q{background:#e2e8f0;color:#0f172a;border:1px solid #94a3b8}
 .actions button.on-done{background:#1e8e4e;color:#fff}
 .actions button.on-ice{background:#0284c7;color:#fff}
 .actions button.on-fuel{background:#d97706;color:#fff}
@@ -65,9 +60,9 @@ button.sm-btn{min-height:34px;padding:4px 9px;font-size:12px}
 .crew-pick button.picked{background:#1e3a8a;color:#fff}
 
 /* Gidiş sıram paneli */
-.queue-bar{background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;padding:8px 10px;margin-bottom:10px}
+.queue-bar{background:#f8fafc;border:1px solid #cbd5e1;border-radius:9px;padding:8px 10px;margin-bottom:10px}
 .queue-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
-.queue-chip{background:#fff;border:1px solid #f59e0b;border-radius:6px;padding:3px 6px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px}
+.queue-chip{background:#fff;border:1px solid #cbd5e1;border-radius:6px;padding:3px 6px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px}
 .queue-chip button{min-height:22px;padding:0 5px;font-size:11px;background:#e2e8f0;color:#0f172a;border-radius:4px}
 .queue-chip button.q-rm{background:#fee2e2;color:#991b1b}
 .queue-chip button:disabled{opacity:.35;cursor:default}
@@ -80,6 +75,8 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
 .modal.open{display:flex}
 .modal-box{background:#fff;border-radius:12px;padding:14px;width:100%;max-width:440px;max-height:85vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.toggle-row{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:10px;padding:9px 10px;border:1px solid #d7e0e8;border-radius:8px;background:#f8fafc}
+.toggle-row input[type="checkbox"]{width:20px;height:20px;accent-color:#1769aa;cursor:pointer;flex:0 0 auto}
 .fab-wrap{position:fixed;right:14px;bottom:calc(18px + env(safe-area-inset-bottom, 0px));z-index:30;display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .car-stats{background:rgba(15,23,42,.88);color:#fff;font-size:11px;font-weight:700;padding:4px 9px;border-radius:999px;box-shadow:0 3px 10px rgba(0,0,0,.18);letter-spacing:.2px}
 .fab{border-radius:999px;padding:12px 15px;box-shadow:0 6px 18px rgba(0,0,0,.22);background:#0f172a}
@@ -138,7 +135,6 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
       <span>🧊 BUZLU</span>
       <span>⛽ YAKIT</span>
       <span>⏱️ ZAMAN</span>
-      <span>👉 SAĞA KAYDIR: SIRAYA EKLE</span>
     </div>
   </section>
 
@@ -278,6 +274,13 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
     <input id="crew2" placeholder="2. KİŞİ (OPSİYONEL)">
     <label style="display:block;margin-top:8px;font-weight:700">AKTİF KULLANICI</label>
     <input id="activeUser" placeholder="ŞU AN İŞLEM YAPAN KİŞİ">
+    <label class="toggle-row" for="queueEnabledToggle">
+      <span>
+        <strong style="display:block;font-size:13px">⭐ GİDİŞ SIRASI ÖZELLİĞİ</strong>
+        <span class="hint" style="margin:0">İSTEĞE BAĞLI · SADECE BU CİHAZDA</span>
+      </span>
+      <input id="queueEnabledToggle" type="checkbox">
+    </label>
     <div class="row" style="margin-top:12px">
       <button id="saveSetup" style="flex:1">KAYDET VE BAŞLA</button>
       <button id="closeSetup" class="sec">KAPAT</button>
@@ -325,7 +328,7 @@ function upperTR(v) {
 document.addEventListener('input', e => {
   const el = e.target;
   if (!(el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement)) return;
-  if (el.type === 'file' || el.type === 'number' || el.type === 'time') return;
+  if (el.type === 'file' || el.type === 'number' || el.type === 'time' || el.type === 'checkbox') return;
   const up = upperTR(el.value);
   if (el.value !== up) {
     const start = el.selectionStart;
@@ -387,6 +390,7 @@ let state = {
   room: localCfg.room,
   session: localCfg.session,
   configured: localCfg.configured,
+  queueEnabled: localCfg.queueEnabled,
   positions: {},
   flights: {},
   manualLimas: null,
@@ -415,22 +419,8 @@ function saveRoomQueue(arr) {
   map[cleanRoomName()] = arr;
   try { localStorage.setItem(QUEUE_KEY, JSON.stringify(map)); } catch {}
 }
-function addToQueue(key) {
-  const f = state.flights[key];
-  if (!f || f.status === 'done') return false;
-  const q = getRoomQueue();
-  if (q.includes(key)) {
-    showToast(`${formatReg(f.reg)} ZATEN SIRADA`);
-    return false;
-  }
-  q.push(key);
-  saveRoomQueue(q);
-  if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
-  showToast(`➕ ${formatReg(f.reg)} SIRAYA EKLENDİ`);
-  renderFlights();
-  return true;
-}
 function moveQueueItem(key, delta) {
+  if (!state.queueEnabled) return;
   const q = getRoomQueue();
   const idx = q.indexOf(key);
   if (idx < 0) return;
@@ -441,6 +431,7 @@ function moveQueueItem(key, delta) {
   renderQueueBar();
 }
 function toggleQueue(key) {
+  if (!state.queueEnabled) return;
   const q = getRoomQueue();
   const idx = q.indexOf(key);
   const f = state.flights[key];
@@ -451,15 +442,15 @@ function toggleQueue(key) {
   } else {
     q.push(key);
     saveRoomQueue(q);
-    if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
-    if (f) showToast(`➕ ${formatReg(f.reg)} SIRAYA EKLENDİ`);
+    if (f) showToast(`SIRAYA EKLENDİ: ${formatReg(f.reg)}`);
   }
   renderFlights();
 }
 function renderQueueBar() {
+  const bar = $('queueBar');
+  if (!state.queueEnabled) { bar.style.display = 'none'; return; }
   const q = getRoomQueue().filter(k => state.flights[k] && state.flights[k].status !== 'done');
   saveRoomQueue(q);
-  const bar = $('queueBar');
   if (!q.length) { bar.style.display = 'none'; return; }
   bar.style.display = 'block';
   $('queueCount').textContent = q.length;
@@ -502,9 +493,10 @@ function loadLocalCfg() {
       activeUser: upperTR(sRaw.activeUser || '')
     };
     const configured = Boolean(raw.configured && session.activeUser && String(session.activeUser).trim());
-    return { room, session, configured };
+    const queueEnabled = Boolean(raw.queueEnabled);
+    return { room, session, configured, queueEnabled };
   } catch {
-    return { room: 'vardiya_A', session: defaultSession('vardiya_A'), configured: false };
+    return { room: 'vardiya_A', session: defaultSession('vardiya_A'), configured: false, queueEnabled: false };
   }
 }
 function saveLocalCfg() {
@@ -516,7 +508,8 @@ function saveLocalCfg() {
         crewByRoom: normalizeCrewByRoom(state.session.crewByRoom, null, state.room),
         activeUser: upperTR(state.session.activeUser || '')
       },
-      configured: state.configured
+      configured: state.configured,
+      queueEnabled: Boolean(state.queueEnabled)
     }));
   } catch {}
 }
@@ -767,6 +760,7 @@ function openSetupModal() {
   $('setupCar').value = car;
   fillSetupCrewInputs(room, car);
   $('activeUser').value = upperTR(s.activeUser || getCrewForRoomCar(room, car)[0] || '');
+  $('queueEnabledToggle').checked = Boolean(state.queueEnabled);
   $('setupModal').classList.add('open');
 }
 
@@ -853,7 +847,7 @@ function renderFlights() {
   const activeRoom = cleanRoomName();
   const roomCrew = getCrewForRoomCar(activeRoom, state.session.car);
   const crew = (roomCrew.length ? roomCrew : (state.session.activeUser ? [state.session.activeUser] : [])).map(upperTR);
-  const myQueue = getRoomQueue();
+  const myQueue = state.queueEnabled ? getRoomQueue() : [];
 
   const allEntries = Object.entries(state.flights || {});
   const gtPassedCount = allEntries.filter(([, f]) => f.status === 'done' || !Number.isFinite(f.groundMin) || f.groundMin >= thr).length;
@@ -907,14 +901,15 @@ function renderFlights() {
     const standShown = effectiveStand(f);
     const standDiffNote = f.status === 'done' && f.doneStand && f.stand && f.doneStand !== f.stand
       ? `<span class="badge">YENİ POZ: ${esc(f.stand)}</span>` : '';
-    const inQ = myQueue.includes(key);
-    const qBtn = f.status !== 'done'
+    const inQ = state.queueEnabled && f.status !== 'done' && myQueue.includes(key);
+    const queueTag = inQ ? `<span class="queue-tag">SIRADA</span>` : '';
+    const qBtn = (state.queueEnabled && f.status !== 'done')
       ? `<button type="button" class="q-btn ${inQ ? 'in-q' : ''}" data-key="${esc(key)}" data-queue="1">${inQ ? '★ SIRADA' : '☆ SIRA'}</button>`
       : '';
 
-    const cardHtml = `<div class="${cls}" data-swipe-key="${esc(key)}">
+    return `<div class="${cls}">
       <div class="f-top">
-        <span class="reg">${esc(formatReg(f.reg))}</span>
+        <span class="reg-wrap"><span class="reg">${esc(formatReg(f.reg))}</span>${queueTag}</span>
         <span class="f-stand-gt"><span class="stand-pill">${esc(standShown)}</span>${standDiffNote}<span>GT ${esc(f.groundText||'-')}</span></span>
       </div>
       <div class="meta">
@@ -930,92 +925,12 @@ function renderFlights() {
       </div>
       ${crewBtns}
     </div>`;
-
-    if (f.status === 'done') return `<div style="margin-top:6px">${cardHtml}</div>`;
-    return `<div class="swipe-wrap ${inQ ? 'already-q' : ''}">
-      <div class="swipe-bg">${inQ ? '✓ ZATEN SIRADA' : '➕ SIRAYA EKLE'}</div>
-      ${cardHtml}
-    </div>`;
   }).join('') : '<div class="hint" style="text-align:center;padding:14px">GÖSTERİLECEK UÇAK YOK.</div>';
 
   renderQueueBar();
   renderCarStats();
   updateOutputs();
 }
-
-// Spotify benzeri sağa kaydırma (touch) olayları
-(function attachSwipeHandlers() {
-  const listEl = $('list');
-  const SWIPE_THRESHOLD = 75;
-  let activeCard = null;
-  let activeWrap = null;
-  let startX = 0;
-  let startY = 0;
-  let dx = 0;
-  let isHorizontal = null;
-
-  listEl.addEventListener('touchstart', e => {
-    if (e.touches.length !== 1) return;
-    if (e.target.closest('button')) return;
-    const card = e.target.closest('.flight[data-swipe-key]');
-    if (!card) return;
-    const wrap = card.closest('.swipe-wrap');
-    if (!wrap) return;
-    activeCard = card;
-    activeWrap = wrap;
-    startX = e.touches[0].clientX;
-    startY = e.touches[0].clientY;
-    dx = 0;
-    isHorizontal = null;
-  }, { passive: true });
-
-  listEl.addEventListener('touchmove', e => {
-    if (!activeCard) return;
-    const curX = e.touches[0].clientX;
-    const curY = e.touches[0].clientY;
-    const rawDx = curX - startX;
-    const rawDy = curY - startY;
-
-    if (isHorizontal === null) {
-      if (Math.abs(rawDx) > 10 || Math.abs(rawDy) > 10) {
-        isHorizontal = Math.abs(rawDx) > Math.abs(rawDy) && rawDx > 0;
-        if (!isHorizontal) { activeCard = null; activeWrap = null; return; }
-        activeCard.classList.add('dragging');
-        activeWrap.classList.add('swiping');
-      } else {
-        return;
-      }
-    }
-    if (!isHorizontal) return;
-    dx = Math.max(0, Math.min(rawDx, 130));
-    activeCard.style.transform = `translateX(${dx}px)`;
-    activeWrap.classList.toggle('ready', dx >= SWIPE_THRESHOLD);
-  }, { passive: true });
-
-  function finishSwipe() {
-    if (!activeCard) return;
-    const card = activeCard;
-    const wrap = activeWrap;
-    const key = card.dataset.swipeKey;
-    const triggered = isHorizontal && dx >= SWIPE_THRESHOLD;
-
-    card.classList.remove('dragging');
-    card.style.transform = 'translateX(0px)';
-    wrap.classList.remove('swiping', 'ready');
-
-    activeCard = null;
-    activeWrap = null;
-    dx = 0;
-    isHorizontal = null;
-
-    if (triggered && key) {
-      setTimeout(() => addToQueue(key), 140);
-    }
-  }
-
-  listEl.addEventListener('touchend', finishSwipe, { passive: true });
-  listEl.addEventListener('touchcancel', finishSwipe, { passive: true });
-})();
 
 function updateOutputs() {
   const doneList = Object.values(state.flights || {})
@@ -1367,6 +1282,7 @@ $('saveSetup').onclick = async () => {
   state.session.car = car;
   setCrewForRoomCar(newRoom, car, crewList);
   state.session.activeUser = active;
+  state.queueEnabled = Boolean($('queueEnabledToggle').checked);
   state.configured = true;
 
   if (roomChanged) {
