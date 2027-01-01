@@ -27,13 +27,21 @@ button.active{outline:2px solid #15202b}
 button.sm-btn{min-height:34px;padding:4px 9px;font-size:12px}
 .hint{font-size:12px;color:#586775;margin-top:5px}
 .gt-info{font-size:11px;color:#475569;margin-top:4px}
-.flight{background:#fff;border:1px solid #d7e0e8;border-left:5px solid #1769aa;border-radius:9px;padding:6px 9px;margin-top:6px}
-.flight.state-done{background:#e9f6ee;border-left-color:#1e8e4e}
-.flight.state-ice{background:#e8f4fb;border-left-color:#0284c7}
-.flight.state-fuel{background:#fff6e5;border-left-color:#d97706}
-.flight.state-time{background:#fdecec;border-left-color:#dc2626}
-.flight.state-gray{background:#f1f3f5;border-left-color:#94a3b8;opacity:.75}
+
+/* Spotify tarzı kaydırma kapsayıcısı */
+.swipe-wrap{position:relative;overflow:hidden;border-radius:9px;margin-top:6px;background:#1db954}
+.swipe-bg{position:absolute;inset:0;display:flex;align-items:center;padding-left:16px;color:#fff;font-size:13px;font-weight:800;letter-spacing:.3px;gap:6px;opacity:0;transition:opacity .15s ease;pointer-events:none}
+.swipe-wrap.swiping .swipe-bg{opacity:1}
+.swipe-wrap.already-q{background:#f59e0b}
+.swipe-wrap.ready .swipe-bg{transform:scale(1.02)}
+.flight{position:relative;z-index:2;background:#fff;border:1px solid #d7e0e8;border-left:5px solid #1769aa;border-radius:9px;padding:6px 9px;margin-top:0;touch-action:pan-y;will-change:transform;transition:transform .22s cubic-bezier(.2,.8,.2,1)}
+.flight.dragging{transition:none}
 .flight.near-arr,.flight.near-dep{background:#fff7ed;box-shadow:inset 0 0 0 1px #ea580c;border-left-color:#ea580c}
+.flight.state-done{background:#e9f6ee;border-left-color:#1e8e4e;box-shadow:none}
+.flight.state-ice{background:#e8f4fb;border-left-color:#0284c7;box-shadow:none}
+.flight.state-fuel{background:#fff6e5;border-left-color:#d97706;box-shadow:none}
+.flight.state-time{background:#fdecec;border-left-color:#dc2626;box-shadow:none}
+.flight.state-gray{background:#f1f3f5;border-left-color:#94a3b8;opacity:.75}
 .f-top{display:flex;justify-content:space-between;align-items:center;gap:6px;flex-wrap:wrap}
 .reg{font-size:15px;font-weight:800}
 .f-stand-gt{font-size:13px;font-weight:700;color:#0f172a;display:flex;align-items:center;gap:6px;flex-wrap:wrap}
@@ -46,6 +54,8 @@ button.sm-btn{min-height:34px;padding:4px 9px;font-size:12px}
 .actions button[data-status="ice"],
 .actions button[data-status="fuel"],
 .actions button[data-status="time"]{padding:4px 8px;min-width:38px;font-size:15px}
+.actions button.q-btn{margin-left:auto;font-size:12px;padding:4px 8px;background:#f1f5f9;color:#334155}
+.actions button.q-btn.in-q{background:#fef3c7;color:#92400e;border:1px solid #f59e0b}
 .actions button.on-done{background:#1e8e4e;color:#fff}
 .actions button.on-ice{background:#0284c7;color:#fff}
 .actions button.on-fuel{background:#d97706;color:#fff}
@@ -53,6 +63,19 @@ button.sm-btn{min-height:34px;padding:4px 9px;font-size:12px}
 .crew-pick{display:flex;gap:5px;flex-wrap:wrap;margin-top:5px;align-items:center;font-size:12px}
 .crew-pick button{padding:3px 8px;min-height:30px;font-size:12px;background:#dbeafe;color:#1e3a8a}
 .crew-pick button.picked{background:#1e3a8a;color:#fff}
+
+/* Gidiş sıram paneli */
+.queue-bar{background:#fffbeb;border:1px solid #fcd34d;border-radius:9px;padding:8px 10px;margin-bottom:10px}
+.queue-list{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.queue-chip{background:#fff;border:1px solid #f59e0b;border-radius:6px;padding:3px 6px;font-size:12px;font-weight:700;display:flex;align-items:center;gap:4px}
+.queue-chip button{min-height:22px;padding:0 5px;font-size:11px;background:#e2e8f0;color:#0f172a;border-radius:4px}
+.queue-chip button.q-rm{background:#fee2e2;color:#991b1b}
+.queue-chip button:disabled{opacity:.35;cursor:default}
+
+/* Bildirim Toast */
+.toast{position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom, 0px));transform:translateX(-50%) translateY(12px);background:#0f172a;color:#fff;padding:8px 14px;border-radius:999px;font-size:12px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.25);z-index:60;opacity:0;pointer-events:none;transition:opacity .2s ease,transform .2s ease;white-space:nowrap}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
 textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border-radius:8px;font:13px/1.45 monospace}
 .modal{position:fixed;inset:0;background:rgba(15,23,42,.55);display:none;align-items:center;justify-content:center;padding:12px;z-index:50}
 .modal.open{display:flex}
@@ -69,7 +92,6 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
 .legend{display:flex;flex-wrap:wrap;gap:8px;font-size:11px;color:#475569;margin-top:6px}
 .badge{font-size:10px;padding:1px 5px;border-radius:5px;background:#e2e8f0;color:#0f172a;font-weight:700}
 .badge.break{background:#ffedd5;color:#c2410c}
-.badge.done{background:#dcfce7;color:#166534}
 .gt-inputs{display:flex;gap:6px;align-items:center}
 .gt-inputs input{text-align:center}
 @media(max-width:520px){
@@ -116,11 +138,23 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
       <span>🧊 BUZLU</span>
       <span>⛽ YAKIT</span>
       <span>⏱️ ZAMAN</span>
+      <span>👉 SAĞA KAYDIR: SIRAYA EKLE</span>
     </div>
   </section>
 
   <section class="card" style="padding:8px 10px">
     <button id="openManual" style="width:100%;min-height:40px">➕ MANUEL KAYIT</button>
+  </section>
+
+  <section class="queue-bar" id="queueBar" style="display:none">
+    <div class="row" style="justify-content:space-between">
+      <strong style="font-size:13px">⭐ GİDİŞ SIRAM (<span id="queueCount">0</span>)</strong>
+      <div class="row" style="gap:6px">
+        <button id="toggleQueueBody" class="sec sm-btn">GİZLE</button>
+        <button id="clearQueue" class="sec sm-btn">TEMİZLE</button>
+      </div>
+    </div>
+    <div id="queueList" class="queue-list"></div>
   </section>
 
   <section class="card">
@@ -181,6 +215,8 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
     <button id="resetShift" class="warn" style="width:100%">🔄 VARDİYAYI SIFIRLA (TÜM KULLANICILAR)</button>
   </section>
 </main>
+
+<div id="toast" class="toast" role="status" aria-live="polite"></div>
 
 <div class="fab-wrap">
   <div class="car-stats" id="carStats">643-0 · 639-0</div>
@@ -255,7 +291,8 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
 const DB_URL = 'https://bakim-takip-b5b45-default-rtdb.europe-west1.firebasedatabase.app';
 const SESSION_KEY = 'THY_MAINT_SESSION_V4';
 const GT_KEY = 'THY_MAINT_GT_V3';
-const ZONES = ['A','B','C','D','E','F','G','H','K','100','200','300','400','500','GENEL'];
+const QUEUE_KEY = 'THY_MAINT_QUEUE_V1';
+const ZONES = ['A','B','C','D','E','F','G','H','K','100','200','300','400','500','GENEL','CD'];
 const SHIFT_LABELS = {
   vardiya_A: 'A VARDİYASI',
   vardiya_B: 'B VARDİYASI',
@@ -270,6 +307,16 @@ const STATUS_META = {
   time: { label: '⏱️ ZAMAN', short: '⏱️', cls: 'state-time', btn: 'on-time' }
 };
 const $ = id => document.getElementById(id);
+
+let toastTimer = null;
+function showToast(msg) {
+  const el = $('toast');
+  if (!el) return;
+  el.textContent = upperTR(msg);
+  el.classList.add('show');
+  if (toastTimer) clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => el.classList.remove('show'), 1800);
+}
 
 function upperTR(v) {
   return String(v ?? '').toLocaleUpperCase('tr-TR');
@@ -352,6 +399,82 @@ let sortMode = 'default';
 let selectedZones = [];
 let lastRemoteJson = '';
 let activeSaves = 0;
+let queueCollapsed = false;
+
+function loadQueueMap() {
+  try { return JSON.parse(localStorage.getItem(QUEUE_KEY) || '{}') || {}; }
+  catch { return {}; }
+}
+function getRoomQueue() {
+  const map = loadQueueMap();
+  const arr = map[cleanRoomName()];
+  return Array.isArray(arr) ? arr : [];
+}
+function saveRoomQueue(arr) {
+  const map = loadQueueMap();
+  map[cleanRoomName()] = arr;
+  try { localStorage.setItem(QUEUE_KEY, JSON.stringify(map)); } catch {}
+}
+function addToQueue(key) {
+  const f = state.flights[key];
+  if (!f || f.status === 'done') return false;
+  const q = getRoomQueue();
+  if (q.includes(key)) {
+    showToast(`${formatReg(f.reg)} ZATEN SIRADA`);
+    return false;
+  }
+  q.push(key);
+  saveRoomQueue(q);
+  if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
+  showToast(`➕ ${formatReg(f.reg)} SIRAYA EKLENDİ`);
+  renderFlights();
+  return true;
+}
+function moveQueueItem(key, delta) {
+  const q = getRoomQueue();
+  const idx = q.indexOf(key);
+  if (idx < 0) return;
+  const target = idx + delta;
+  if (target < 0 || target >= q.length) return;
+  [q[idx], q[target]] = [q[target], q[idx]];
+  saveRoomQueue(q);
+  renderQueueBar();
+}
+function toggleQueue(key) {
+  const q = getRoomQueue();
+  const idx = q.indexOf(key);
+  const f = state.flights[key];
+  if (idx >= 0) {
+    q.splice(idx, 1);
+    saveRoomQueue(q);
+    if (f) showToast(`${formatReg(f.reg)} SIRADAN ÇIKARILDI`);
+  } else {
+    q.push(key);
+    saveRoomQueue(q);
+    if (navigator.vibrate) try { navigator.vibrate(25); } catch {}
+    if (f) showToast(`➕ ${formatReg(f.reg)} SIRAYA EKLENDİ`);
+  }
+  renderFlights();
+}
+function renderQueueBar() {
+  const q = getRoomQueue().filter(k => state.flights[k] && state.flights[k].status !== 'done');
+  saveRoomQueue(q);
+  const bar = $('queueBar');
+  if (!q.length) { bar.style.display = 'none'; return; }
+  bar.style.display = 'block';
+  $('queueCount').textContent = q.length;
+  $('queueList').style.display = queueCollapsed ? 'none' : 'flex';
+  $('toggleQueueBody').textContent = queueCollapsed ? 'GÖSTER' : 'GİZLE';
+  $('queueList').innerHTML = q.map((k, i) => {
+    const f = state.flights[k];
+    return `<div class="queue-chip">
+      <span>${i + 1}. ${esc(formatReg(f.reg))} (${esc(f.stand || '-')})</span>
+      <button type="button" data-qmove="-1" data-qkey="${esc(k)}" ${i === 0 ? 'disabled' : ''} title="ÖNE AL">▲</button>
+      <button type="button" data-qmove="1" data-qkey="${esc(k)}" ${i === q.length - 1 ? 'disabled' : ''} title="GERİYE AL">▼</button>
+      <button type="button" class="q-rm" data-qrm="${esc(k)}" title="ÇIKAR">✕</button>
+    </div>`;
+  }).join('');
+}
 
 function getCrewForRoomCar(room, car) {
   const rk = normalizeRoom(room);
@@ -464,7 +587,7 @@ function fmtTime(v) {
 function shiftSortKey(hm) {
   const m = toMin(hm);
   if (!Number.isFinite(m)) return 9999;
-  return m >= 1080 ? m - 1440 : m;
+  return m >= 1380 ? m - 1440 : m;
 }
 function diffMod1440(target, base) {
   let d = target - base;
@@ -730,6 +853,7 @@ function renderFlights() {
   const activeRoom = cleanRoomName();
   const roomCrew = getCrewForRoomCar(activeRoom, state.session.car);
   const crew = (roomCrew.length ? roomCrew : (state.session.activeUser ? [state.session.activeUser] : [])).map(upperTR);
+  const myQueue = getRoomQueue();
 
   const allEntries = Object.entries(state.flights || {});
   const gtPassedCount = allEntries.filter(([, f]) => f.status === 'done' || !Number.isFinite(f.groundMin) || f.groundMin >= thr).length;
@@ -770,9 +894,8 @@ function renderFlights() {
     const st = f.status ? STATUS_META[f.status] : null;
     const cls = [
       'flight',
-      st ? st.cls : ((prox.nearArr || prox.nearDep) ? '' : (prox.outOfWindow ? 'state-gray' : '')),
-      f.status !== 'done' && prox.nearArr ? 'near-arr' : '',
-      f.status !== 'done' && prox.nearDep ? 'near-dep' : ''
+      !st && (prox.nearArr || prox.nearDep) ? (prox.nearArr ? 'near-arr' : 'near-dep') : '',
+      st ? st.cls : (prox.outOfWindow && !(prox.nearArr || prox.nearDep) ? 'state-gray' : '')
     ].filter(Boolean).join(' ');
 
     const crewBtns = f.status === 'done' && crew.length > 1
@@ -784,12 +907,14 @@ function renderFlights() {
     const standShown = effectiveStand(f);
     const standDiffNote = f.status === 'done' && f.doneStand && f.stand && f.doneStand !== f.stand
       ? `<span class="badge">YENİ POZ: ${esc(f.stand)}</span>` : '';
-    const alreadyDoneBadge = f.status === 'done'
-      ? `<span class="badge done">BU VARDİYADA ALINDI</span>` : '';
+    const inQ = myQueue.includes(key);
+    const qBtn = f.status !== 'done'
+      ? `<button type="button" class="q-btn ${inQ ? 'in-q' : ''}" data-key="${esc(key)}" data-queue="1">${inQ ? '★ SIRADA' : '☆ SIRA'}</button>`
+      : '';
 
-    return `<div class="${cls}">
+    const cardHtml = `<div class="${cls}" data-swipe-key="${esc(key)}">
       <div class="f-top">
-        <span class="reg">${esc(formatReg(f.reg))} ${alreadyDoneBadge}</span>
+        <span class="reg">${esc(formatReg(f.reg))}</span>
         <span class="f-stand-gt"><span class="stand-pill">${esc(standShown)}</span>${standDiffNote}<span>GT ${esc(f.groundText||'-')}</span></span>
       </div>
       <div class="meta">
@@ -801,14 +926,96 @@ function renderFlights() {
         ${Object.entries(STATUS_META).map(([k,m]) =>
           `<button type="button" title="${m.label}" class="${f.status===k?m.btn:''}" data-key="${esc(key)}" data-status="${k}">${m.short}</button>`
         ).join('')}
+        ${qBtn}
       </div>
       ${crewBtns}
     </div>`;
+
+    if (f.status === 'done') return `<div style="margin-top:6px">${cardHtml}</div>`;
+    return `<div class="swipe-wrap ${inQ ? 'already-q' : ''}">
+      <div class="swipe-bg">${inQ ? '✓ ZATEN SIRADA' : '➕ SIRAYA EKLE'}</div>
+      ${cardHtml}
+    </div>`;
   }).join('') : '<div class="hint" style="text-align:center;padding:14px">GÖSTERİLECEK UÇAK YOK.</div>';
 
+  renderQueueBar();
   renderCarStats();
   updateOutputs();
 }
+
+// Spotify benzeri sağa kaydırma (touch) olayları
+(function attachSwipeHandlers() {
+  const listEl = $('list');
+  const SWIPE_THRESHOLD = 75;
+  let activeCard = null;
+  let activeWrap = null;
+  let startX = 0;
+  let startY = 0;
+  let dx = 0;
+  let isHorizontal = null;
+
+  listEl.addEventListener('touchstart', e => {
+    if (e.touches.length !== 1) return;
+    if (e.target.closest('button')) return;
+    const card = e.target.closest('.flight[data-swipe-key]');
+    if (!card) return;
+    const wrap = card.closest('.swipe-wrap');
+    if (!wrap) return;
+    activeCard = card;
+    activeWrap = wrap;
+    startX = e.touches[0].clientX;
+    startY = e.touches[0].clientY;
+    dx = 0;
+    isHorizontal = null;
+  }, { passive: true });
+
+  listEl.addEventListener('touchmove', e => {
+    if (!activeCard) return;
+    const curX = e.touches[0].clientX;
+    const curY = e.touches[0].clientY;
+    const rawDx = curX - startX;
+    const rawDy = curY - startY;
+
+    if (isHorizontal === null) {
+      if (Math.abs(rawDx) > 10 || Math.abs(rawDy) > 10) {
+        isHorizontal = Math.abs(rawDx) > Math.abs(rawDy) && rawDx > 0;
+        if (!isHorizontal) { activeCard = null; activeWrap = null; return; }
+        activeCard.classList.add('dragging');
+        activeWrap.classList.add('swiping');
+      } else {
+        return;
+      }
+    }
+    if (!isHorizontal) return;
+    dx = Math.max(0, Math.min(rawDx, 130));
+    activeCard.style.transform = `translateX(${dx}px)`;
+    activeWrap.classList.toggle('ready', dx >= SWIPE_THRESHOLD);
+  }, { passive: true });
+
+  function finishSwipe() {
+    if (!activeCard) return;
+    const card = activeCard;
+    const wrap = activeWrap;
+    const key = card.dataset.swipeKey;
+    const triggered = isHorizontal && dx >= SWIPE_THRESHOLD;
+
+    card.classList.remove('dragging');
+    card.style.transform = 'translateX(0px)';
+    wrap.classList.remove('swiping', 'ready');
+
+    activeCard = null;
+    activeWrap = null;
+    dx = 0;
+    isHorizontal = null;
+
+    if (triggered && key) {
+      setTimeout(() => addToQueue(key), 140);
+    }
+  }
+
+  listEl.addEventListener('touchend', finishSwipe, { passive: true });
+  listEl.addEventListener('touchcancel', finishSwipe, { passive: true });
+})();
 
 function updateOutputs() {
   const doneList = Object.values(state.flights || {})
@@ -1121,10 +1328,26 @@ async function copyText(field) {
   alert('METİN SEÇİLDİ. MENÜDEN KOPYALA SEÇENEĞİNİ KULLANIN.');
 }
 
+$('queueList').addEventListener('click', e => {
+  const rmBtn = e.target.closest('button[data-qrm]');
+  if (rmBtn) { toggleQueue(rmBtn.dataset.qrm); return; }
+  const mvBtn = e.target.closest('button[data-qmove]');
+  if (mvBtn) { moveQueueItem(mvBtn.dataset.qkey, +mvBtn.dataset.qmove); }
+});
+$('toggleQueueBody').onclick = () => {
+  queueCollapsed = !queueCollapsed;
+  renderQueueBar();
+};
+$('clearQueue').onclick = () => {
+  saveRoomQueue([]);
+  renderFlights();
+};
+
 $('list').addEventListener('click', e => {
   const b = e.target.closest('button[data-key]'); if (!b) return;
   if (b.hasAttribute('data-status')) window.__setStatus(b.dataset.key, b.dataset.status);
   else if (b.hasAttribute('data-by')) window.__setBy(b.dataset.key, b.dataset.by);
+  else if (b.hasAttribute('data-queue')) toggleQueue(b.dataset.key);
 });
 $('openSetup').onclick = openSetupModal;
 $('closeSetup').onclick = () => $('setupModal').classList.remove('open');
@@ -1238,6 +1461,7 @@ $('resetShift').onclick = async () => {
   state.manualMail = null;
   state.resetId = resetId;
   lastRemoteJson = '';
+  saveRoomQueue([]);
   renderFleetBoard();
   renderFlights();
   await replaceRoomReset({
