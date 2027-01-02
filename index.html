@@ -254,7 +254,7 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
 <div class="modal" id="setupModal">
   <div class="modal-box">
     <h3 style="margin:0 0 8px">KULLANICI & ARAÇ GİRİŞİ</h3>
-    <div class="hint">KAYIT YAPMADAN ÖNCE ADINIZI GİRİN. BU AYARLAR BU CİHAZDA SAKLANIR.</div>
+    <div class="hint">KAYIT YAPMADAN ÖNCE ADINIZI GİRİN. BU AYARLAR SADECE BU CİHAZDA SAKLANIR.</div>
     <label style="display:block;margin-top:10px;font-weight:700">VARDİYA</label>
     <select id="roomInput">
       <option value="vardiya_A">A VARDİYASI</option>
@@ -273,10 +273,10 @@ textarea{width:100%;min-height:110px;padding:8px;border:1px solid #c5d0da;border
       <option value="2" selected>2 KİŞİ</option>
     </select>
     <label style="display:block;margin-top:8px;font-weight:700">PERSONEL İSİMLERİ</label>
-    <input id="crew1" placeholder="1. KİŞİ (ZORUNLU)" style="margin-bottom:6px">
-    <input id="crew2" placeholder="2. KİŞİ (OPSİYONEL)">
+    <input id="crew1" type="text" placeholder="1. KİŞİ (ZORUNLU)" style="margin-bottom:6px">
+    <input id="crew2" type="text" placeholder="2. KİŞİ (OPSİYONEL)">
     <label style="display:block;margin-top:8px;font-weight:700">AKTİF KULLANICI</label>
-    <input id="activeUser" placeholder="ŞU AN İŞLEM YAPAN KİŞİ">
+    <input id="activeUser" type="text" placeholder="ŞU AN İŞLEM YAPAN KİŞİ">
     <label class="toggle-row" for="queueEnabledToggle">
       <span>
         <strong style="display:block;font-size:13px">⭐ GİDİŞ SIRASI ÖZELLİĞİ</strong>
@@ -705,7 +705,6 @@ async function replaceRoomReset(payload, targetRoom = cleanRoomName(), reqGen = 
 }
 function mergeRemotePayload(remote, targetRoom) {
   if (!remote || typeof remote !== 'object') return;
-  const rk = normalizeRoom(targetRoom);
   if ((remote.resetId || 0) > (state.resetId || 0)) {
     state.resetId = remote.resetId;
     state.flights = remote.flights || {};
@@ -721,14 +720,6 @@ function mergeRemotePayload(remote, targetRoom) {
   }
   state.flights = mergedFlights;
   state.positions = { ...(state.positions || {}), ...(remote.positions || {}) };
-  if (remote.crewByRoom && typeof remote.crewByRoom === 'object') {
-    const roomCrew = remote.crewByRoom[rk] || remote.crewByRoom;
-    if (roomCrew && typeof roomCrew === 'object') {
-      for (const car of ['643', '639']) {
-        if (Array.isArray(roomCrew[car])) setCrewForRoomCar(rk, car, roomCrew[car]);
-      }
-    }
-  }
   if (remote.manualLimas !== undefined) state.manualLimas = remote.manualLimas;
   if (remote.manualMail !== undefined) state.manualMail = remote.manualMail;
   if (remote.resetId !== undefined) state.resetId = remote.resetId;
@@ -770,11 +761,19 @@ function updateBreakButton() {
   if (p && p.onBreak) { btn.textContent = '✅ MOLA KAPAT'; btn.className = 'break-on'; }
   else { btn.textContent = '☕ MOLA AÇ'; btn.className = 'sec'; }
 }
+function syncCrew2Visibility() {
+  const isTwo = $('setupCount').value === '2';
+  const c2El = $('crew2');
+  c2El.style.display = isTwo ? '' : 'none';
+  c2El.disabled = !isTwo;
+}
 function fillSetupCrewInputs(room, car) {
   const crew = getCrewForRoomCar(room, car);
   $('setupCount').value = crew.length >= 2 ? '2' : '1';
   $('crew1').value = upperTR(crew[0] || '');
   $('crew2').value = upperTR(crew[1] || '');
+  $('activeUser').value = upperTR(crew[0] || '');
+  syncCrew2Visibility();
 }
 function openSetupModal() {
   const s = state.session;
@@ -783,12 +782,18 @@ function openSetupModal() {
   $('roomInput').value = room;
   $('setupCar').value = car;
   fillSetupCrewInputs(room, car);
-  $('activeUser').value = upperTR(s.activeUser || getCrewForRoomCar(room, car)[0] || '');
   $('queueEnabledToggle').checked = Boolean(state.queueEnabled);
   $('setupModal').classList.add('open');
 }
 $('roomInput').onchange = () => fillSetupCrewInputs($('roomInput').value, $('setupCar').value);
 $('setupCar').onchange = () => fillSetupCrewInputs($('roomInput').value, $('setupCar').value);
+$('setupCount').onchange = syncCrew2Visibility;
+$('crew2').addEventListener('input', () => {
+  if ($('crew2').value.trim()) {
+    $('setupCount').value = '2';
+    syncCrew2Visibility();
+  }
+});
 
 function buildPosGrid() {
   const g = $('posGrid');
@@ -1220,19 +1225,36 @@ $('list').addEventListener('click', e => {
 $('openSetup').onclick = openSetupModal;
 $('closeSetup').onclick = () => $('setupModal').classList.remove('open');
 $('saveSetup').onclick = async () => {
-  const c1 = upperTR($('crew1').value).trim(), c2 = upperTR($('crew2').value).trim(), active = upperTR($('activeUser').value).trim() || c1;
+  const c1 = upperTR($('crew1').value).trim();
+  const c2 = upperTR($('crew2').value).trim();
+  const active = upperTR($('activeUser').value).trim() || c1;
   if (!active) { alert('LÜTFEN ADINIZI GİRİN.'); return; }
-  const newRoom = normalizeRoom($('roomInput').value), roomChanged = newRoom !== cleanRoomName();
-  const car = $('setupCar').value === '639' ? '639' : '643', count = +$('setupCount').value;
-  const crewList = count === 2 && c2 ? [c1 || active, c2] : [c1 || active];
-  state.room = newRoom; state.session.car = car; setCrewForRoomCar(newRoom, car, crewList);
-  state.session.activeUser = active; state.queueEnabled = Boolean($('queueEnabledToggle').checked); state.configured = true;
-  if (roomChanged) { roomGeneration++; state.flights = {}; state.positions = {}; state.manualLimas = null; state.manualMail = null; state.resetId = 0; lastRemoteJson = ''; $('drawer').classList.remove('open'); }
-  const reqGen = roomGeneration;
-  saveLocalCfg(); $('setupModal').classList.remove('open');
-  syncHeader(); renderFleetBoard(); renderFlights();
+  const newRoom = normalizeRoom($('roomInput').value);
+  const roomChanged = newRoom !== cleanRoomName();
+  const car = $('setupCar').value === '639' ? '639' : '643';
+  const crewList = c2 ? [c1 || active, c2] : [c1 || active];
+  state.room = newRoom;
+  state.session.car = car;
+  setCrewForRoomCar(newRoom, car, crewList);
+  state.session.activeUser = active;
+  state.queueEnabled = Boolean($('queueEnabledToggle').checked);
+  state.configured = true;
+  if (roomChanged) {
+    roomGeneration++;
+    state.flights = {};
+    state.positions = {};
+    state.manualLimas = null;
+    state.manualMail = null;
+    state.resetId = 0;
+    lastRemoteJson = '';
+    $('drawer').classList.remove('open');
+  }
+  saveLocalCfg();
+  $('setupModal').classList.remove('open');
+  syncHeader();
+  renderFleetBoard();
+  renderFlights();
   await pullRemote();
-  if (reqGen === roomGeneration && newRoom === cleanRoomName()) await patchRemote(`crewByRoom/${newRoom}/${car}`, crewList, newRoom, reqGen);
 };
 
 $('fab').onclick = () => {
@@ -1275,7 +1297,7 @@ $('resetShift').onclick = async () => {
   const resetId = Date.now();
   state.flights = {}; state.positions = {}; state.manualLimas = null; state.manualMail = null; state.resetId = resetId; lastRemoteJson = '';
   saveRoomQueue([]); renderFleetBoard(); renderFlights();
-  await replaceRoomReset({ positions: {}, flights: {}, crewByRoom: state.session.crewByRoom?.[targetRoom] || { '643': [], '639': [] }, manualLimas: null, manualMail: null, resetId, updatedAt: resetId }, targetRoom, reqGen);
+  await replaceRoomReset({ positions: {}, flights: {}, manualLimas: null, manualMail: null, resetId, updatedAt: resetId }, targetRoom, reqGen);
 };
 
 checkStorage(); loadGT(); syncHeader(); renderFleetBoard(); renderFlights(); pullRemote();
